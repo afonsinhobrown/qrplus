@@ -1,6 +1,6 @@
 import { q, json } from './_db.js';
 import { staff, fail } from './_auth.js';
-import { getFeesAndPlans } from './_plans.js';
+import { getFeesAndPlans, TERMS_VERSION } from './_plans.js';
 
 async function promoterOrg(userId) {
   const r = await q(
@@ -27,10 +27,21 @@ export default async function handler(req, res) {
       return json(res, 200, { organization, ...info });
     }
     if (req.method !== 'POST') return json(res, 405, { error: 'Metodo nao permitido' });
-    const p = staff(req, res, ['promoter_owner']);
+    const p = staff(req, res, ['promoter_owner', 'promoter_staff']);
     if (!p) return;
     const b = req.body || {};
+    if (b.action === 'accept_terms') {
+      const org = await promoterOrg(p.uid);
+      if (!org) return json(res, 404, { error: 'promoter_not_found', code: 'promoter_not_found' });
+      if (b.accept_terms !== true) return json(res, 400, { error: 'terms_required', code: 'terms_required' });
+      await q(`UPDATE organizations SET terms_accepted_at = now(), terms_version = $2 WHERE id = $1`, [org.id, TERMS_VERSION]);
+      await q(`INSERT INTO audit_log (actor_id, action, entity, entity_id, after) VALUES ($1, 'terms_accept', 'organizations', $2, $3::jsonb)`,
+        [p.uid, org.id, JSON.stringify({ terms_version: TERMS_VERSION })]);
+      return json(res, 200, { ok: true, organization: await promoterOrg(p.uid) });
+    }
     if (b.action === 'select_plan') {
+      const pOwner = staff(req, res, ['promoter_owner']);
+      if (!pOwner) return;
       const org = await promoterOrg(p.uid);
       if (!org) return json(res, 404, { error: 'promoter_not_found', code: 'promoter_not_found' });
       if (org.status !== 'approved') return json(res, 403, { error: 'A organização ainda não foi aprovada.', code: 'org_not_approved' });

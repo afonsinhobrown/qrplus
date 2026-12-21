@@ -151,6 +151,16 @@ async function portal(){
   try{
     const [ej,pj]=await Promise.all([api('/api/events'),api('/api/promoter').catch(()=>({organization:null,plans:[],fees:{}}))]);
     const evs=ej.events||[],org=pj.organization,plans=pj.plans||[],F=pj.fees||{};
+    if(org && !org.terms_accepted_at){
+      $('#v').innerHTML=`<div class="dash-head"><div><span class="eyebrow">Portal do promotor</span><h2>Olá, ${esc(U)} 👋</h2></div></div>
+      <div class="card" style="max-width:680px"><h2>Aceitação dos Termos e Condições</h2>
+      <p class="mu">A tua conta foi criada antes da entrada em vigor dos Termos e Condições actuais (versão ${esc(pj.terms_version||'2026-12-v1')}). Para continuares a usar o portal do promotor precisas de os aceitar.</p>
+      <p class="mu">Inclui as regras de planos e trial de 1 evento, taxas e comissões, e a <b>proibição de registar eventos para terceiros não cadastrados ou ceder códigos/serviços a terceiros</b>.</p>
+      <label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;color:var(--ink);font-weight:500;font-size:13px"><input type="checkbox" id="accc" style="width:auto;margin-top:2px;flex:none"><span>Li e aceito os <a href="/termos.html" target="_blank" style="color:#d9d2ff">Termos e Condições</a> da plataforma QR+ Nova Era.</span></label>
+      <p class="err" id="amsg"></p><button class="go" id="accb">Aceitar e entrar no portal</button></div>`;
+      $('#accb').onclick=async()=>{if(!$('#accc').checked){$('#amsg').textContent='Tens de marcar a aceitação dos Termos e Condições.';return}try{await api('/api/promoter','POST',{action:'accept_terms',accept_terms:true});render()}catch(e){$('#amsg').textContent=e.message}};
+      return;
+    }
     const fin=(PTAB==='financeiro')?await api('/api/finance').catch(err=>({error:err.message})):null;
     const mzn=v=>Number(v||0).toLocaleString('pt-PT')+' MT';
     const num=v=>Number(v||0).toLocaleString('pt-PT');
