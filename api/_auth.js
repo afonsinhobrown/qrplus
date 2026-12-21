@@ -46,7 +46,8 @@ const MAP = [['card_not_found', 404], ['card_not_active', 409], ['invalid_amount
   ['invalid_transfer', 400], ['refund_not_found', 404], ['refund_not_requested', 409], ['refund_window_closed', 409],
   ['below_refund_minimum', 400], ['payout blocked', 409], ['invalid_action', 400], ['promoter_not_found', 404],
   ['not_found', 404], ['user_not_found', 404], ['invalid_pin', 400], ['invalid_phone', 400], ['missing_fields', 400],
-  ['org_not_approved', 403], ['not_promoter', 403]];
+  ['org_not_approved', 403], ['not_promoter', 403], ['terms_required', 400], ['declaration_required', 400],
+  ['trial_exhausted', 402], ['plan_required', 402]];
 const MESSAGES = {
   'duplicate key': 'Ja existe um registo com esses dados',
   'payout blocked': 'Payout bloqueado: o evento tem divida em numerario pendente',
@@ -58,6 +59,11 @@ const MESSAGES = {
   'event_not_found': 'Evento nao encontrado', 'invalid_action': 'Accao invalida', 'missing_fields': 'Faltam campos obrigatorios',
   'invalid_phone': 'Telemovel invalido', 'invalid_pin': 'PIN invalido', 'invalid_transfer': 'Transferencia invalida',
   'debt limit': 'Limite de divida do tablet atingido. Paga a divida pela PaySuite.',
+  'org_not_approved': 'A organização ainda não foi aprovada pela plataforma.',
+  'terms_required': 'É necessário aceitar os Termos e Condições.',
+  'declaration_required': 'É necessário declarar que o evento será organizado por ti e não para terceiros.',
+  'trial_exhausted': 'O trial inclui apenas 1 evento. Escolhe um plano mensal no portal do promotor.',
+  'plan_required': 'É necessária uma subscrição mensal activa para criar eventos.',
 };
 export function fail(res, e) {
   const m = String((e && e.message) || '');

@@ -22,6 +22,7 @@
 - Modo offline no scan e nas vendas do bar (fila local, sincronização automática ao voltar a rede)
 - PIN do operador demo alterado (novo PIN `482915`; admin demo `+258840000001` / `739204`)
 - Variáveis PaySuite alinhadas com o projecto Teka (`PAYSUITE_API_TOKEN`, `PAYSUITE_WEBHOOK_SECRET`, `PAYSUITE_BASE_URL`, `PAYSUITE_WEBHOOK_URL`, `PAYSUITE_RECONCILE_INTERVAL_MS`, `PAYSUITE_TIMEOUT`, `PAYSUITE_RETURN_URL`) e validação `X-Signature` (HMAC-SHA256) no webhook
+- Planos de adesão na landing page (Trial 1 evento, Promotor 1.500 MT/mês, Promotor Pro 3.500 MT/mês), trial de 1 evento aplicado no servidor, regras de custos visíveis na sessão do promotor, Termos e Condições (`/termos.html`), declaração de organizador contra uso por terceiros não cadastrados e rodapé dos bilhetes com QR+ Nova Era, Tecnoincubadora e nome do promotor
 
 ## Estado da v2/v3 (online e testada na base de dados)
 - Migrações: `db/schema.sql`, `db/002_v2.sql`; executar `db/003_v3.sql` na base existente

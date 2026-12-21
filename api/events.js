@@ -51,8 +51,17 @@ export default async function handler(req, res) {
       const orgId = String(b.organization_id || (myOrgs && myOrgs[0]) || '');
       if (!name || !startsAt || !(capacity > 0) || !UUID.test(orgId)) return json(res, 400, { error: 'missing_fields', code: 'missing_fields' });
       if (myOrgs && !myOrgs.includes(orgId)) return json(res, 403, { error: 'Sem permissao' });
-      const org = await q(`SELECT id, kind FROM organizations WHERE id = $1`, [orgId]);
+      const org = await q(`SELECT id, kind, status, plan_code, plan_status, trial_events_used FROM organizations WHERE id = $1`, [orgId]);
       if (!org.length) return json(res, 400, { error: 'Pedido invalido' });
+      if (myOrgs) {
+        if (org[0].status !== 'approved') return json(res, 403, { error: 'org_not_approved', code: 'org_not_approved' });
+        if (b.accept_organizer_declaration !== true) return json(res, 400, { error: 'declaration_required', code: 'declaration_required' });
+        if (org[0].plan_status === 'trial') {
+          if ((org[0].trial_events_used || 0) >= 1) return json(res, 402, { error: 'trial_exhausted', code: 'trial_exhausted' });
+        } else if (org[0].plan_status !== 'active') {
+          return json(res, 402, { error: 'plan_required', code: 'plan_required' });
+        }
+      }
       const kind = b.organizer_kind === 'novaera_own' && org[0].kind === 'field_operator' ? 'novaera_own' : (org[0].kind === 'field_operator' && !myOrgs ? 'novaera_own' : 'third_party');
       const feePct = kind === 'third_party' && b.novaera_service_fee_pct != null && b.novaera_service_fee_pct !== ''
         ? Number(b.novaera_service_fee_pct) : null;
@@ -61,12 +70,15 @@ export default async function handler(req, res) {
       const baseSlug = String(b.slug || '').trim() ? slugify(b.slug) : slugify(name) + '-' + randomBytes(2).toString('hex');
       const r = await q(
         `INSERT INTO events (organization_id, name, slug, description, venue, city, starts_at, ends_at, capacity,
-           organizer_kind, novaera_service_fee_pct, status, created_by)
-         VALUES ($1::uuid, $2, $3, $4, $5, $6, $7::timestamptz, $8::timestamptz, $9, $10, $11, $12, $13::uuid)
+           organizer_kind, novaera_service_fee_pct, status, created_by, organizer_declaration_at, organizer_declaration_by)
+         VALUES ($1::uuid, $2, $3, $4, $5, $6, $7::timestamptz, $8::timestamptz, $9, $10, $11, $12, $13::uuid, now(), $13::uuid)
          RETURNING id, name, slug, status`,
         [orgId, name, baseSlug, b.description || null, b.venue || null, b.city || null, startsAt, b.ends_at || null,
          capacity, kind, feePct, status, p.uid]
       );
+      if (myOrgs && org[0].plan_status === 'trial') {
+        await q(`UPDATE organizations SET trial_events_used = trial_events_used + 1 WHERE id = $1`, [orgId]);
+      }
       await q(`INSERT INTO audit_log (actor_id, action, entity, entity_id, after) VALUES ($1, 'event_create', 'events', $2, $3::jsonb)`,
         [p.uid, r[0].id, JSON.stringify(r[0])]);
       return json(res, 200, { event: r[0] });

@@ -101,9 +101,9 @@ function render(){
       </div>
       <div class="card">
         <h2>Entrar</h2><p class="mu">Já tens conta de promotor? Usa o telemóvel e o PIN.</p>
-        <label>Telemóvel</label><input id="lph" type="tel" value="+258840000001" placeholder="+258840000001">
-        <label>PIN</label><input id="lpn" type="password" value="739204" inputmode="numeric" placeholder="739204">
-        <p class="mu" style="margin:4px 0 0">Demo pré-preenchida: +258840000001 · PIN 739204</p>
+        <label>Telemóvel</label><input id="lph" type="tel" value="+258840000002" placeholder="+258840000002">
+        <label>PIN</label><input id="lpn" type="password" value="615284" inputmode="numeric" placeholder="615284">
+        <p class="mu" style="margin:4px 0 0">Demo promotor pré-preenchida: +258840000002 · PIN 615284 (plano trial)</p>
         <p class="err" id="lmsg"></p>
         <button class="go" id="login">Entrar no portal →</button>
       </div>
@@ -116,33 +116,68 @@ function render(){
           <div><label>E-mail de contacto</label><input id="oce" type="email"></div><div><label>Nome do responsável *</label><input id="own"></div>
           <div><label>Telemóvel do responsável *</label><input id="oph" placeholder="+258..."></div><div><label>PIN de acesso (4-8 dígitos) *</label><input id="opin" inputmode="numeric"></div>
         </div>
+        <label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;color:var(--ink);font-weight:500;font-size:13px"><input type="checkbox" id="rterms" style="width:auto;margin-top:2px;flex:none"><span>Li e aceito os <a href="/termos.html" target="_blank" style="color:#d9d2ff">Termos e Condições</a>, incluindo a proibição de registar eventos que não vou organizar ou de ceder códigos/serviços a terceiros não cadastrados.</span></label>
+        <p class="mu" style="margin-top:8px">O registo inclui <b>1 evento de trial gratuito</b>. Para criares mais eventos é obrigatória uma subscrição mensal.</p>
         <p class="err" id="rmsg"></p><button class="go" id="reg">Submeter registo</button>
       </div>
     </section>
-    <footer><a href="/">Bilheteira</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Painel de gestão</a></footer>
+    <footer><a href="/">Bilheteira</a> · <a href="/termos.html">Termos e Condições</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Painel de gestão</a></footer>
   </div>`;
   $('#login').onclick=async()=>{try{const j=await api('/api/staff','POST',{phone:$('#lph').value.trim(),pin:$('#lpn').value});T=j.token;U=j.name;sessionStorage.setItem('pt',T);sessionStorage.setItem('pu',U);render()}catch(e){$('#lmsg').textContent=e.message}};
   $('#reg').onclick=async()=>{
-    const b={action:'register',name:$('#on').value.trim(),nuit:$('#onuit').value.trim(),legal_rep_name:$('#orn').value.trim(),legal_rep_doc:$('#ord').value.trim(),payout_account:$('#opa').value.trim(),contact_phone:$('#ocp').value.trim(),contact_email:$('#oce').value.trim()||null,owner_name:$('#own').value.trim(),owner_phone:$('#oph').value.trim(),owner_pin:$('#opin').value.trim()};
+    if(!$('#rterms').checked){$('#rmsg').className='err';$('#rmsg').textContent='Tens de aceitar os Termos e Condições para te registares.';return}
+    const b={action:'register',accept_terms:$('#rterms').checked,name:$('#on').value.trim(),nuit:$('#onuit').value.trim(),legal_rep_name:$('#orn').value.trim(),legal_rep_doc:$('#ord').value.trim(),payout_account:$('#opa').value.trim(),contact_phone:$('#ocp').value.trim(),contact_email:$('#oce').value.trim()||null,owner_name:$('#own').value.trim(),owner_phone:$('#oph').value.trim(),owner_pin:$('#opin').value.trim()};
     try{await api('/api/orgs','POST',b);$('#rmsg').className='ok';$('#rmsg').textContent='Registo enviado com sucesso. Aguarda aprovação para entrar.'}catch(e){$('#rmsg').className='err';$('#rmsg').textContent=e.message}
   };
 }
 async function portal(){
-  $('#app').innerHTML=`<header class="top"><div class="inner"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a><div class="right"><a href="/">Ver site</a><button id="out">Sair</button></div></div></header>
+  $('#app').innerHTML=`<header class="top"><div class="inner"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a><div class="right"><a href="/">Ver site</a><a href="/termos.html" target="_blank">Termos</a><button id="out">Sair</button></div></div></header>
   <div class="wrap"><div id="v"><p class="mu" style="padding:40px 0">A carregar…</p></div></div>`;
   $('#out').onclick=logout;
   try{
-    const j=await api('/api/events');const evs=j.events||[];
+    const [ej,pj]=await Promise.all([api('/api/events'),api('/api/promoter').catch(()=>({organization:null,plans:[],fees:{}}))]);
+    const evs=ej.events||[],org=pj.organization,plans=pj.plans||[],F=pj.fees||{};
+    const mzn=v=>Number(v||0).toLocaleString('pt-PT')+' MT';
+    const fv=(k,d)=>F[k]&&F[k].value!=null?F[k].value:d;
+    const rules=[
+      ['Taxa da plataforma (Tecnoincubadora) por bilhete', `${fv('platform_fee_ticket_pct',10)}% do preço de tabela · mínimo ${mzn(fv('platform_fee_ticket_min',20))}`],
+      ['Taxa de serviço ao cliente', `${fv('customer_fee_pct',5)}% do valor pago · máximo ${mzn(fv('customer_fee_cap',150))}/bilhete (paga o cliente)`],
+      ['Serviço QR+ / Nova Era (eventos de terceiros)', `${fv('novaera_service_fee_min_pct',3)}% a ${fv('novaera_service_fee_max_pct',8)}% definido por evento`],
+      ['Recarga de cartão/pulseira', `${fv('card_topup_fee_pct',3)}% sobre o valor recarregado`],
+      ['Cartão/pulseira', `${mzn(fv('card_price',100))} por unidade (não reembolsável)`],
+      ['IVA', `${fv('vat_pct',16)}% incluído`],
+      ['Reembolso de saldo não usado', `${fv('refund_fee_pct',10)}% · mínimo ${mzn(fv('refund_fee_min',20))}`],
+      ['Subscrição mensal', 'Trial de 1 evento grátis; depois plano mensal obrigatório'],
+    ];
+    const trialUsed=org?(org.trial_events_used||0):0;
+    const trialLeft=Math.max(0,1-trialUsed);
+    let planStatusTxt='';
+    if(org){
+      if(org.status!=='approved') planStatusTxt='Aguarda aprovação da plataforma para poderes criar eventos.';
+      else if(org.plan_status==='trial') planStatusTxt=trialUsed>=1?'Trial esgotado (1/1 evento usado). Escolhe um plano mensal para criar mais eventos.':'Trial activo: podes criar 1 evento gratuito.';
+      else if(org.plan_status==='active') planStatusTxt='Subscrição activa'+(org.subscription_renews_at?' · próxima renovação: '+new Date(org.subscription_renews_at).toLocaleDateString('pt-PT'):'');
+      else planStatusTxt='Subscrição: '+org.plan_status;
+    }
+    const planCards=org?`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>O teu plano</h3><p class="mu" style="margin:2px 0 0">${esc(org.name)} · ${esc(org.plan_name||org.plan_code||'Sem plano')}${org.plan_status==='trial'?' (trial)':''}</p></div><span class="pill ${org.plan_status==='active'?'ok':(org.status!=='approved'?'warn':'warn')}">${esc(org.plan_status==='active'?'Activo':(org.plan_status==='trial'?'Trial':'Pendente'))}</span></div>
+      <p class="mu" style="margin:10px 0 0">${esc(planStatusTxt)}</p>
+      ${org.plan_status==='trial'?`<p class="mu" style="margin:4px 0 0">Eventos usados no trial: <b>${trialUsed}/1</b> · restantes: <b>${trialLeft}</b></p>`:''}
+      ${org.subscription_renews_at&&org.plan_status==='active'?`<p class="mu" style="margin:4px 0 0">Mensalidade: <b>${mzn(org.monthly_price_mzn)}/mês</b> · renovação a ${new Date(org.subscription_renews_at).toLocaleDateString('pt-PT')}</p>`:''}
+      <div class="row" style="margin-top:12px">${plans.filter(p=>p.code!=='trial').map(p=>p.code===org.plan_code?`<span class="pill ok">Plano actual: ${esc(p.name)}</span>`:`<button type="button" class="btn-ghost" data-plan="${p.code}">Escolher ${esc(p.name)} — ${mzn(p.monthly_price_mzn)}/mês</button>`).join('')}</div>
+      <p class="mu" style="margin:8px 0 0">A subscrição mensal é obrigatória após o trial de 1 evento. As taxas por bilhete abaixo aplicam-se sempre, para além da mensalidade.</p></div>`:`<div class="card" style="margin-bottom:16px"><h3>Sessão de administração</h3><p class="mu" style="margin:4px 0 0">Estás autenticado como equipa da plataforma. As regras de custos gerais estão visíveis abaixo; cada promotor vê o seu plano e estado de trial na própria sessão.</p></div>`;
+    const rulesCard=`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h3>Regras de custos e comissões</h3><p class="mu" style="margin:2px 0 0">Valores aplicados a todos os eventos e bilhetes vendidos na plataforma.</p></div><a class="btn-ghost" href="/termos.html" target="_blank">Termos e Condições ↗</a></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px">${rules.map(r=>`<div style="background:rgba(9,7,27,.4);border:1px solid var(--line);border-radius:13px;padding:11px 13px"><div class="mu">${esc(r[0])}</div><b style="font-size:13px;display:block;margin-top:3px">${esc(r[1])}</b></div>`).join('')}</div></div>`;
     const stLabel={draft:'Rascunho',pending_review:'Em revisão',published:'Publicado',live:'Em venda',closed:'Fechado',cancelled:'Cancelado',postponed:'Adiado'};
     const stCls={published:'ok',live:'ok',pending_review:'warn',postponed:'warn',cancelled:'bad',closed:'bad'};
     const totalTickets=evs.reduce((a,e)=>a+(e.ticket_types||[]).length,0);
     const liveCount=evs.filter(e=>['published','live'].includes(e.status)).length;
+    const canCreate=!org||org.status==='approved'&&(org.plan_status==='active'||(org.plan_status==='trial'&&trialUsed<1));
     $('#v').innerHTML=`<div class="dash-head"><div><span class="eyebrow">Portal do promotor</span><h2>Olá, ${esc(U)} 👋</h2><p>Gere os teus eventos, bilhetes e vendas.</p></div></div>
+    ${planCards}${rulesCard}
     <div class="stat-row"><div class="stat"><b>${evs.length}</b><span>Eventos criados</span></div><div class="stat"><b>${liveCount}</b><span>Publicados / em venda</span></div><div class="stat"><b>${totalTickets}</b><span>Tipos de bilhete</span></div></div>
     <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h3>Os meus eventos</h3><p class="mu" style="margin:2px 0 0">Cria eventos, adiciona tipos de bilhete e abre a loja quando estiver publicado.</p></div><button id="newbtn" class="btn-ghost">+ Novo evento</button></div></div>
     ${evs.map(e=>`<div class="ev-card"><div class="ev-cover"></div>
       <div class="ev-top"><div><h3>${esc(e.name)}</h3><div class="mu">${esc(e.slug)} · ${new Date(e.starts_at).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'})}${e.venue?' · '+esc(e.venue):''}</div></div><span class="pill ${stCls[e.status]||''}">${esc(stLabel[e.status]||e.status)}</span></div>
-      <div class="tt-list">${(e.ticket_types||[]).length?(e.ticket_types||[]).map(t=>`<div class="tt"><b>${esc(t.name)}</b>${mt(t.list_price)} · ${t.quantity} un.</div>`).join(''):'<span class="mu">Ainda sem tipos de bilhete — adiciona o primeiro abaixo.</span>'}</div>
+      <div class="tt-list">${(e.ticket_types||[]).length?(e.ticket_types||[]).map(t=>`<div class="tt"><b>${esc(t.name)}</b>${mzn(t.list_price)} · ${t.quantity} un.</div>`).join(''):'<span class="mu">Ainda sem tipos de bilhete — adiciona o primeiro abaixo.</span>'}</div>
       <div class="row" style="margin-top:12px">${['published','live'].includes(e.status)?`<a class="btn-ghost" href="/?e=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">Abrir loja pública ↗</a>`:'<span class="mu">A loja pública abre quando o evento for publicado.</span>'}</div>
       <details><summary>Adicionar tipo de bilhete</summary>
         <div class="grid"><div><label>Nome</label><input id="ttn-${e.id}" placeholder="Normal / VIP"></div><div><label>Preço (MT)</label><input id="ttp-${e.id}" type="number" min="0" step="0.01" value="500"></div><div><label>Quantidade</label><input id="ttq-${e.id}" type="number" min="1" value="100"></div></div>
@@ -150,16 +185,20 @@ async function portal(){
       </details>
     </div>`).join('')||'<div class="card"><p class="mu">Ainda não tens eventos. Propõe o primeiro abaixo.</p></div>'}
     <div class="card" id="newevent" style="margin-top:18px"><h2>Propor novo evento</h2><p class="mu">O evento fica em revisão até aprovação da plataforma.</p>
+      ${!canCreate?`<div class="alert-done" style="background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35);color:var(--gold)">${org&&org.status!=='approved'?'A tua organização ainda aguarda aprovação.':(org&&org.plan_status==='trial'&&trialUsed>=1?'Trial esgotado (1/1 evento). Escolhe um plano mensal acima para criares novos eventos.':'É necessária uma subscrição activa para criar eventos.')}</div>`:''}
       <div class="grid"><div><label>Nome *</label><input id="en" placeholder="Nome do evento"></div><div><label>Local</label><input id="ev" placeholder="Venue / sala"></div>
       <div><label>Cidade</label><input id="ec" value="Maputo"></div><div><label>Capacidade *</label><input id="ecap" type="number" min="1" value="500"></div>
       <div><label>Início *</label><input id="est" type="datetime-local"></div><div><label>Fim</label><input id="eet" type="datetime-local"></div></div>
       <label>Descrição</label><textarea id="ed" rows="2" placeholder="Breve descrição do evento"></textarea>
-      <p class="err" id="emsg"></p><button class="go" id="create">Submeter evento para aprovação</button>
+      <label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;color:var(--ink);font-weight:500;font-size:13px"><input type="checkbox" id="edecl" style="width:auto;margin-top:2px;flex:none"><span>Declaro que sou o organizador responsável deste evento e que <b>não</b> estou a registá-lo em nome de, ou para revenda a, terceiros não cadastrados. Li e aceito os <a href="/termos.html" target="_blank" style="color:#d9d2ff">Termos e Condições</a>.</span></label>
+      <p class="err" id="emsg"></p><button class="go" id="create" ${canCreate?'':'disabled'}>Submeter evento para aprovação</button>
     </div>
-    <footer><a href="/">Bilheteira</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Painel de gestão</a></footer>`;
+    <footer><a href="/">Bilheteira</a> · <a href="/termos.html">Termos e Condições</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Painel de gestão</a></footer>`;
     $('#newbtn').onclick=()=>{$('#newevent').scrollIntoView({behavior:'smooth'});$('#en').focus()};
+    document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=async()=>{try{await api('/api/promoter','POST',{action:'select_plan',plan_code:b.dataset.plan});render()}catch(e){alert(e.message)}});
     $('#create').onclick=async()=>{
-      const b={action:'create',name:$('#en').value.trim(),venue:$('#ev').value.trim(),city:$('#ec').value.trim(),capacity:Number($('#ecap').value),starts_at:$('#est').value,ends_at:$('#eet').value||null,description:$('#ed').value.trim()};
+      if(!$('#edecl').checked){$('#emsg').textContent='Tens de aceitar a declaração de organizador e os Termos e Condições.';return}
+      const b={action:'create',accept_organizer_declaration:$('#edecl').checked,name:$('#en').value.trim(),venue:$('#ev').value.trim(),city:$('#ec').value.trim(),capacity:Number($('#ecap').value),starts_at:$('#est').value,ends_at:$('#eet').value||null,description:$('#ed').value.trim()};
       try{await api('/api/events','POST',b);render()}catch(e){$('#emsg').textContent=e.message}
     };
     document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=async()=>{

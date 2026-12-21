@@ -101,6 +101,28 @@ a{color:inherit}
 .promo-band .side .li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .promo-band .side .li:last-child{border:0}
 .promo-band .side .li i{width:22px;height:22px;border-radius:7px;background:rgba(52,211,153,.16);color:var(--ok);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;flex:none;margin-top:1px}
+/* plans & costs */
+.plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.plan{position:relative;display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(12px)}
+.plan.featured{border-color:rgba(236,72,153,.55);background:linear-gradient(160deg,rgba(139,92,246,.18),rgba(236,72,153,.1));box-shadow:0 22px 55px rgba(139,92,246,.22)}
+.plan .badge{position:absolute;top:-11px;left:22px;background:var(--grad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:5px 11px;border-radius:999px}
+.plan h3{font-size:22px;font-weight:800;margin-bottom:4px}
+.plan .desc{color:var(--mute);font-size:13px;min-height:38px;margin:0 0 12px}
+.plan .price{font-family:'Bricolage Grotesque',Georgia,serif;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.plan .price small{font:600 13px Figtree,sans-serif;color:var(--mute);letter-spacing:0}
+.plan ul{list-style:none;margin:16px 0 20px;padding:0;display:grid;gap:9px}
+.plan li{display:flex;gap:9px;font-size:14px;color:#e6e1ff}
+.plan li:before{content:"✓";color:var(--ok);font-weight:800;flex:none}
+.plan .btn{margin-top:auto}
+.plan.trial .price{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.rule{display:flex;justify-content:space-between;gap:14px;background:rgba(9,7,27,.4);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:13px}
+.rule b{font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
+.rule span{color:var(--mute)}
+.trial-note{display:flex;gap:10px;align-items:flex-start;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);border-radius:16px;padding:14px 16px;margin-top:16px;font-size:14px;color:#fde9b8}
+.trial-note b{color:var(--gold)}
+/* ticket footer */
+.tfoot{grid-column:1/-1;border-top:1px dashed #c9c1e8;padding:10px 14px;text-align:center;font-size:11px;font-weight:700;letter-spacing:.03em;color:#5E5A80;background:rgba(255,255,255,.65)}
 /* footer */
 footer{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:13px}
 footer .flinks{display:flex;gap:14px;flex-wrap:wrap}
@@ -165,7 +187,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   .hero-home{grid-template-columns:1fr;padding-top:34px}.hero-visual{min-height:320px;max-width:430px;margin:0 auto;width:100%}
   .shop-grid{grid-template-columns:1fr}.sum-box{position:static}
   .promo-band{grid-template-columns:1fr}
-  .events-grid{grid-template-columns:1fr}
+  .events-grid,.plans-grid{grid-template-columns:1fr}
+  .rules{grid-template-columns:1fr}
   .stats{grid-template-columns:1fr}
 }
 @media(max-width:560px){
@@ -192,15 +215,28 @@ const monShort=d=>new Date(d).toLocaleDateString('pt-PT',{month:'short',timeZone
 const year4=d=>new Date(d).toLocaleDateString('pt-PT',{year:'numeric',timeZone:'Africa/Maputo'});
 const app=h=>{$('#app').innerHTML=h};
 const nav=()=>`<div class="nav-wrap"><div class="nav"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a>
-  <nav class="nav-links"><a href="/">Eventos</a><a class="hide-m" href="/card.html">Cartão</a><a class="hide-m" href="/staff.html">Equipa</a><a class="primary" href="/promotor.html">Área do promotor</a></nav></div></div>`;
-const footer=()=>`<footer><span>© QR+ Nova Era — bilhetes com QR, consumo com cartão e eventos sem stress.</span><div class="flinks"><a href="/promotor.html">Promotores</a><a href="/staff.html">Equipa</a><a href="/admin.html">Gestão</a><a href="/card.html">Saldo do cartão</a><a href="/prototipo.html">Protótipo</a></div></footer>`;
+  <nav class="nav-links"><a href="/">Eventos</a><a class="hide-m" href="/#planos">Planos</a><a class="hide-m" href="/card.html">Cartão</a><a class="hide-m" href="/staff.html">Equipa</a><a class="primary" href="/promotor.html">Área do promotor</a></nav></div></div>`;
+const footer=()=>`<footer><span>© QR+ Nova Era — bilhetes com QR, consumo com cartão e eventos sem stress.</span><div class="flinks"><a href="/promotor.html">Promotores</a><a href="/termos.html">Termos e Condições</a><a href="/staff.html">Equipa</a><a href="/admin.html">Gestão</a><a href="/card.html">Saldo do cartão</a><a href="/prototipo.html">Protótipo</a></div></footer>`;
 let EV=null,TT=[],Q={},F={};
 
 async function home(){
   app(nav()+'<div class="wrap"><p class="mu" style="padding:40px 0">A carregar eventos…</p></div>');
   try{
-    const j=await api('/api/event');const events=j.events||[];
+    const [j,pl]=await Promise.all([api('/api/event'),api('/api/plans').catch(()=>({plans:[],fees:{}}))]);
+    const events=j.events||[];const plans=pl.plans||[],F=pl.fees||{};
     const next=events[0];
+    const mzn=v=>Number(v||0).toLocaleString('pt-PT')+' MT';
+    const fv=(k,d)=>F[k]&&F[k].value!=null?F[k].value:d;
+    const rules=[
+      ['Taxa da plataforma (Tecnoincubadora) por bilhete', `${fv('platform_fee_ticket_pct',10)}% do preço de tabela · mínimo ${mzn(fv('platform_fee_ticket_min',20))}`],
+      ['Taxa de serviço ao cliente', `${fv('customer_fee_pct',5)}% do valor pago · máximo ${mzn(fv('customer_fee_cap',150))}/bilhete (paga o cliente)`],
+      ['Serviço QR+ / Nova Era (eventos de terceiros)', `${fv('novaera_service_fee_min_pct',3)}% a ${fv('novaera_service_fee_max_pct',8)}% definido por evento`],
+      ['Recarga de cartão/pulseira', `${fv('card_topup_fee_pct',3)}% sobre o valor recarregado`],
+      ['Cartão/pulseira', `${mzn(fv('card_price',100))} por unidade (não reembolsável)`],
+      ['IVA', `${fv('vat_pct',16)}% incluído`],
+      ['Reembolso de saldo não usado', `${fv('refund_fee_pct',10)}% · mínimo ${mzn(fv('refund_fee_min',20))}`],
+      ['Subscrição mensal', 'Trial de 1 evento grátis; depois plano mensal obrigatório'],
+    ];
     app(`${nav()}<div class="wrap">
       <section class="hero-home">
         <div>
@@ -240,6 +276,20 @@ async function home(){
               <div class="evfoot"><span class="price">${e.min_price>0?'desde <b>'+mt(e.min_price)+'</b>':'Bilhetes disponíveis'}</span><span class="go">Comprar bilhete →</span></div></div>
           </a>`).join(''):'<div class="card"><p>Ainda não há eventos publicados.</p></div>'}
         </div>
+      </section>
+      <section id="planos" style="margin-top:48px">
+        <div class="section-head"><div><span class="eyebrow">Planos de adesão</span><h2>Começa com <span class="grad-text">1 evento grátis.</span></h2><p class="mu">O trial inclui apenas 1 evento. Para criares mais eventos, escolhe um plano mensal no portal do promotor.</p></div></div>
+        <div class="plans-grid">
+          ${plans.map(p=>{const feats=Array.isArray(p.features)?p.features:[];const isTrial=p.code==='trial';const featured=p.code==='base';return `<div class="plan ${isTrial?'trial':''} ${featured?'featured':''}">
+            ${featured?'<span class="badge">Mais popular</span>':''}
+            <h3>${esc(p.name)}</h3><p class="desc">${esc(p.description||'')}</p>
+            <div class="price">${isTrial?'0 MT':mzn(p.monthly_price_mzn)} <small>${isTrial?'· 1 evento (trial)':'/mês'}</small></div>
+            <ul>${feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+            <a class="btn ${featured?'primary':''}" href="/promotor.html">${isTrial?'Começar trial':(p.code==='pro'?'Escolher Pro':'Escolher plano')}</a>
+          </div>`}).join('')}
+        </div>
+        <div class="rules">${rules.map(r=>`<div class="rule"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div>
+        <div class="trial-note"><span>🎁</span><div><b>Trial de 1 evento apenas.</b> Novos promotores podem criar o primeiro evento gratuitamente. A partir do segundo evento é obrigatória uma subscrição mensal activa. Os eventos só ficam visíveis ao público após aprovação da plataforma.</div></div>
       </section>
       <section class="promo-band">
         <div><span class="eyebrow"><span class="dot"></span> Para promotores</span><h2>Organiza o teu evento<br><span class="grad-text">do início ao payout.</span></h2>
@@ -312,7 +362,7 @@ function tickets(j){
   app(`${nav()}<div class="wrap"><div class="result-wrap">
     <div class="result-hero"><div class="check">✓</div><p class="kicker mu" style="margin:0 0 6px;letter-spacing:.1em;text-transform:uppercase;font-weight:700">Pagamento confirmado</p><h1>Os teus bilhetes</h1><p class="mu" style="margin:8px 0 0">${esc(o.event_name)}</p></div>
     <p class="mu" style="text-align:center;margin:0 0 6px">Guarda esta página nos favoritos. Mostra o QR na entrada.</p>
-    ${t.map(k=>`<div class="ticket"><div class="main"><span class="event">${esc(o.event_name)}</span><h3>${esc(k.type)}</h3><span class="code">${esc(k.code)}</span><span class="pill ${k.status==='used'?'used':''}">${k.status==='used'?'Usado':'Válido'}</span><div class="share"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a href="${mail}">E-mail</a><a href="${sms}">SMS</a></div></div><div class="stub">${qr(k.code)}</div></div>`).join('')}
+    ${t.map(k=>`<div class="ticket"><div class="main"><span class="event">${esc(o.event_name)}</span><h3>${esc(k.type)}</h3><span class="code">${esc(k.code)}</span><span class="pill ${k.status==='used'?'used':''}">${k.status==='used'?'Usado':'Válido'}</span><div class="share"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a href="${mail}">E-mail</a><a href="${sms}">SMS</a></div></div><div class="stub">${qr(k.code)}</div><div class="tfoot">QR+ Nova Era (Sistema) · Tecnoincubadora · ${esc(o.promoter_name||'Promotor')}</div></div>`).join('')}
     <div class="box"><h3>Factura ${esc(o.invoice_number||'')}</h3>
       <div class="ln"><span>Bilhetes</span><b>${mt(o.subtotal_list)}</b></div>
       ${o.discount_total?`<div class="ln"><span>Desconto</span><b>−${mt(o.discount_total)}</b></div>`:''}

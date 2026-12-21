@@ -12,8 +12,10 @@ export default async function handler(req, res) {
               o.discount_total::float8 AS discount_total, o.customer_fee::float8 AS customer_fee,
               o.invoice_number, o.invoice_nuit, o.invoice_name,
               e.name AS event_name, e.starts_at, e.venue, e.slug AS event_slug,
+              org.name AS promoter_name,
               get_param('vat_pct', o.event_id)::float8 AS vat_pct
-       FROM orders o JOIN events e ON e.id = o.event_id WHERE o.id = $1`,
+       FROM orders o JOIN events e ON e.id = o.event_id JOIN organizations org ON org.id = e.organization_id
+       WHERE o.id = $1`,
       [id]
     );
     if (!o.length) return json(res, 404, { error: 'Encomenda nao encontrada' });
