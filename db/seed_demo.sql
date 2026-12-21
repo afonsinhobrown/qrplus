@@ -1,0 +1,4 @@
+-- Evento de demonstracao (opcional)
+INSERT INTO events (organization_id, name, slug, description, venue, city, starts_at, ends_at, capacity, organizer_kind, status) SELECT id, 'Noite Nova Era', 'noite-nova-era', 'Evento de demonstracao da plataforma', 'Local a definir', 'Maputo', '2026-12-26T20:00:00+02:00', '2026-12-27T02:00:00+02:00', 1000, 'novaera_own', 'published' FROM organizations WHERE name = 'Nova Era Entretenimento';
+INSERT INTO ticket_types (event_id, name, list_price, quantity, lot_order) SELECT e.id, v.n, v.p, v.q, v.o FROM events e, (VALUES ('Normal', 500, 700, 1), ('VIP', 1500, 200, 2), ('Camarote', 4000, 25, 3)) AS v(n, p, q, o) WHERE e.slug = 'noite-nova-era';
+INSERT INTO promotions (event_id, name, kind, code, discount_type, discount_value, status) SELECT id, 'Desconto de 20%', 'code', 'NOVA20', 'percent', 20, 'active' FROM events WHERE slug = 'noite-nova-era';

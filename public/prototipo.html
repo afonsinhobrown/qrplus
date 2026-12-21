@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova Era Eventos — protótipo da plataforma</title>
+<meta name="claude:search" content="Protótipo de plataforma de eventos para Moçambique: compra de bilhetes com QR, leitura na porta, cartão recarregável para bares e lojas, relatórios financeiros e painel de taxas configuráveis. Parecido com uma bilheteira online com pagamentos cashless. Visual em índigo e amarelo, pensado primeiro para telemóvel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2FB;--sf:#FFFFFF;--ink:#17133F;--mute:#5E5A80;--line:#DAD6EE;--brand:#2B1F8F;--on-brand:#FFFFFF;--gold:#FFB627;--on-gold:#2A1D00;--ok:#0B7D61;--bad:#B3174F;--okbg:#D8F3EA;--badbg:#FBDCE8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mute:#A7A2D1;--line:#322C6B;--brand:#9A89FF;--on-brand:#0F0C2B;--ok:#3BD6A8;--bad:#FF7BA6;--okbg:#0F3B30;--badbg:#4A1531;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mute:#A7A2D1;--line:#322C6B;--brand:#9A89FF;--on-brand:#0F0C2B;--ok:#3BD6A8;--bad:#FF7BA6;--okbg:#0F3B30;--badbg:#4A1531;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0;line-height:1.05;letter-spacing:-.01em}
+h2{font-size:26px;margin:28px 0 12px;font-weight:800}
+h3{font-size:19px;font-weight:800}
+p{margin:0}.mu{color:var(--mute);font-size:14px}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+section[hidden]{display:none}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:2px;background:var(--sf);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mute);font:600 12px Figtree,sans-serif;padding:10px 2px;border-radius:10px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);background:var(--line)}
+@media(min-width:900px){body{padding:0 0 0 210px}nav{top:0;bottom:auto;right:auto;width:210px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:calc(28px + env(safe-area-inset-top,0px)) 12px}nav button{text-align:left;font-size:15px;padding:12px 14px}}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:#2B1F8F;color:#fff;border-radius:24px;padding:26px 22px 24px}
+.hero h1{font-size:clamp(46px,13vw,84px);font-weight:800;margin:10px 0 12px}
+.hero p{max-width:34ch;opacity:.92}
+.hero .tag{display:inline-block;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px}
+.tp{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.pr{font-weight:700;text-align:right}.pr s{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.st{display:flex;align-items:center;gap:10px}.st output{min-width:20px;text-align:center;font-weight:700}
+.st button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-size:20px;cursor:pointer}
+.row{display:flex;gap:8px;margin:16px 0 4px}
+input{flex:1;min-width:0;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+.cta{width:100%;background:var(--gold);color:var(--on-gold);border:0;border-radius:12px;padding:15px;font-weight:700;font-size:17px;cursor:pointer;margin-top:12px}
+.cta:disabled{opacity:.6}
+.ghost{background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:0 16px;font-weight:600;cursor:pointer}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:6px 0}.ln small{color:var(--mute)}
+.tot{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:20px;font-weight:700}
+.ticket{position:relative;display:grid;grid-template-columns:1fr 132px;background:#fff;color:#17133F;border-radius:18px;margin:14px 0}
+.ticket .main{padding:16px;display:grid;gap:6px;align-content:start}
+.ticket .mu{color:#5E5A80}
+.ticket .stub{display:grid;place-items:center;padding:12px;border-left:2px dashed #BDB6E6}
+.ticket .stub svg{width:100%;height:auto}
+.ticket:before,.ticket:after{content:"";position:absolute;right:123px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.ticket:before{top:-9px}.ticket:after{bottom:-9px}
+.code{font:600 13px ui-monospace,Menlo,monospace;color:#5E5A80}
+.pill{justify-self:start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px}
+.pill.valid{background:var(--okbg);color:var(--ok)}.pill.used{background:var(--badbg);color:var(--bad)}
+.scan{border-radius:20px;padding:34px 18px;text-align:center;background:var(--sf);border:2px dashed var(--line)}
+.scan h2{margin:0 0 6px;font-size:30px}
+.scan.ok{background:var(--okbg);border:2px solid var(--ok);color:var(--ok)}
+.scan.bad{background:var(--badbg);border:2px solid var(--bad);color:var(--bad)}
+.btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.btns button,.seg button{padding:12px 6px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:600;cursor:pointer}
+.btns .main{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi div{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi b{display:block;font:800 28px 'Bricolage Grotesque',Georgia,serif}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;font-size:12px;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--brand);border-radius:6px 6px 0 0;min-height:2px}
+.wallet{background:#2B1F8F;color:#fff;border-radius:20px;padding:20px;display:grid;gap:4px}
+.wallet b{font:800 40px 'Bricolage Grotesque',Georgia,serif}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid4 button{padding:14px 8px;border-radius:12px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:600;cursor:pointer;display:flex;justify-content:space-between}
+.gauge{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}
+.gauge i{display:block;height:100%;background:var(--bad)}
+.warn{color:var(--bad);font-weight:600}.good{color:var(--ok);font-weight:600}
+label{display:grid;gap:4px;font-weight:600;font-size:14px;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;max-width:90vw;font-weight:600;z-index:9}
+#toast[hidden]{display:none}
+@media(min-width:900px){#toast{bottom:24px}}
+</style>
+</head>
+<body>
+<nav role="tablist" aria-label="Secções">
+<button role="tab" data-act="tab" data-t="buy" aria-selected="true">Comprar</button>
+<button role="tab" data-act="tab" data-t="door" aria-selected="false">Porta</button>
+<button role="tab" data-act="tab" data-t="card" aria-selected="false">Cartão e bar</button>
+<button role="tab" data-act="tab" data-t="rep" aria-selected="false">Relatórios</button>
+<button role="tab" data-act="tab" data-t="fee" aria-selected="false">Taxas</button>
+</nav>
+<main class="wrap">
+
+<section id="s-buy">
+<div class="hero"><span class="tag">Dados de demonstração</span><h1>Noite Nova Era</h1><p>Sábado, 26 de Dezembro, 20h00, em Maputo. Entra com o QR e paga os bares com o teu cartão.</p></div>
+<h2>Escolhe o bilhete</h2>
+<div id="types"></div>
+<div class="row"><input id="promo" placeholder="Código promocional (experimenta NOVA20)" aria-label="Código promocional"><button class="ghost" data-act="promo">Aplicar</button></div>
+<p class="mu" id="pm"></p>
+<div class="box" id="sum"></div>
+<button class="cta" id="pay" data-act="pay">Pagar com PaySuite</button>
+<div id="mine"></div>
+</section>
+
+<section id="s-door" hidden>
+<h2>Controlo de acesso</h2>
+<div class="scan" id="scanres"><h2>Pronto para ler</h2><p>Lê um bilhete para validar a entrada.</p></div>
+<div class="btns"><button class="main" data-act="scan">Ler bilhete</button><button data-act="dup">Ler repetido</button><button data-act="fake">Ler QR falso</button></div>
+<div class="kpi"><div><span class="mu">Entradas</span><b id="k-ent">0</b></div><div><span class="mu">Recusados</span><b id="k-rej">0</b></div></div>
+<h2>Últimas leituras</h2>
+<div class="box" id="log"></div>
+</section>
+
+<section id="s-card" hidden>
+<h2>O teu cartão</h2>
+<div class="wallet"><span>Cartão NE-0427</span><b id="bal">0 MT</b><span>Saldo para gastar no evento</span></div>
+<h2>Recarregar</h2>
+<div class="seg"><button data-act="mode" data-m="online" aria-pressed="true">Online (PaySuite)</button><button data-act="mode" data-m="cash" aria-pressed="false">Numerário no tablet</button></div>
+<div class="grid4" id="tops"></div>
+<p class="mu" id="topnote" style="margin-top:8px"></p>
+<h2>Bar</h2>
+<div class="grid4" id="menu"></div>
+<h2>Dívida do tablet</h2>
+<div class="box" id="debt"></div>
+</section>
+
+<section id="s-rep" hidden>
+<h2>Relatório do evento</h2>
+<div class="kpi" id="kpi"></div>
+<h2>Entradas por hora</h2>
+<div class="box"><div class="bars" id="bars"></div></div>
+<h2>Financeiro</h2>
+<div class="box" id="fin"></div>
+</section>
+
+<section id="s-fee" hidden>
+<h2>Taxas configuráveis</h2>
+<p class="mu">O administrador da Tecnoincubadora define as taxas. Uma alteração só vale para vendas futuras, e as vendas já feitas mantêm as taxas com que foram feitas.</p>
+<div class="box" id="fees"></div>
+<h2>Simulador de promoção</h2>
+<div class="box">
+<label>Preço de tabela (MT)<input type="number" id="sl" value="1000" inputmode="decimal"></label>
+<label>Desconto (%)<input type="number" id="sd" value="20" inputmode="decimal"></label>
+<div id="simout"></div>
+</div>
+</section>
+
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const mt=n=>(Math.round(n*100)/100).toLocaleString('pt-PT')+' MT';
+const F={pct:10,min:20,cpct:5,cap:150,topup:3,nv:5,limit:50000};
+const T=[{id:'n',nome:'Normal',p:500,d:'Entrada geral'},{id:'v',nome:'VIP',p:1500,d:'Zona VIP e fila rápida'},{id:'c',nome:'Camarote',p:4000,d:'Mesa para 4 pessoas'}];
+const P=[['Cerveja',80],['Refrigerante',50],['Água',30],['Petisco',120]];
+const S={q:{n:0,v:0,c:0},disc:0,tk:[],last:null,ent:249,rej:3,log:[],bal:0,debt:0,mode:'online'};
+const A={n:0,list:0,paid:0,cf:0,pf:0,nf:0,net:0},W={top:0,fee:0,pos:0};
+const H=[['20h',12],['21h',48],['22h',96],['23h',71],['00h',22],['Agora',0]];
+const fees=(l,p)=>({pf:Math.max(l*F.pct/100,F.min),cf:p>0?Math.min(p*F.cpct/100,F.cap):0,nf:l*F.nv/100,net:p-Math.max(l*F.pct/100,F.min)-l*F.nv/100});
+const sell=(l,p,n)=>{const f=fees(l,p);A.n+=n;A.list+=l*n;A.paid+=p*n;A.cf+=f.cf*n;A.pf+=f.pf*n;A.nf+=f.nf*n;A.net+=f.net*n};
+sell(500,500,300);sell(1500,1500,80);sell(4000,4000,10);
+const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return '<span class="code">'+t+'</span>'}};
+let tm;const toast=m=>{const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,3200)};
+const hm=()=>new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+
+function totals(){let n=0,list=0,paid=0,cf=0;T.forEach(t=>{const q=S.q[t.id];if(!q)return;const p=t.p*(1-S.disc/100);list+=t.p*q;paid+=p*q;cf+=fees(t.p,p).cf*q;n+=q});return{n,list,paid,cf,tot:paid+cf}}
+
+function renderBuy(){
+$('#types').innerHTML=T.map(t=>`<div class="tp"><div><h3>${t.nome}</h3><p class="mu">${t.d}</p></div><div class="pr">${mt(t.p*(1-S.disc/100))}${S.disc?`<s>${mt(t.p)}</s>`:''}</div><div class="st"><button aria-label="Menos ${t.nome}" data-act="q" data-t="${t.id}" data-d="-1">−</button><output>${S.q[t.id]}</output><button aria-label="Mais ${t.nome}" data-act="q" data-t="${t.id}" data-d="1">+</button></div></div>`).join('');
+const x=totals();
+$('#sum').innerHTML=`<div class="ln"><span>Bilhetes (${x.n})</span><b>${mt(x.list)}</b></div>${S.disc?`<div class="ln"><span>Desconto de ${S.disc}%</span><b>−${mt(x.list-x.paid)}</b></div>`:''}<div class="ln"><span>Taxa de serviço <small>(máx. ${F.cap} MT por bilhete)</small></span><b>${mt(x.cf)}</b></div><div class="ln tot"><span>Total a pagar</span><b>${mt(x.tot)}</b></div>`;
+$('#mine').innerHTML=S.tk.length?'<h2>Os teus bilhetes</h2>'+S.tk.slice().reverse().map(k=>`<div class="ticket"><div class="main"><p class="mu">Noite Nova Era, 26 Dez, 20h00</p><h3>${k.n}</h3><p class="code">${k.c}</p><span class="pill ${k.st}">${k.st==='valid'?'Válido':'Usado'}</span></div><div class="stub">${qr(k.c)}</div></div>`).join(''):''}
+
+function renderDoor(){$('#k-ent').textContent=S.ent;$('#k-rej').textContent=S.rej;$('#log').innerHTML=S.log.length?S.log.slice(0,6).map(l=>`<div class="ln"><span>${l[0]}</span><b class="${l[2]}">${l[1]}</b></div>`).join(''):'<p class="mu">Ainda sem leituras nesta sessão.</p>'}
+function door(k,t){const e=$('#scanres'),m={ok:['ok','Entrada libertada',t&&t.n+' '+t.c],dup:['bad','Bilhete já usado',t&&t.c],bad:['bad','Bilhete inválido','Este QR não existe no sistema.'],none:['','Nada para ler','Compra um bilhete na secção Comprar.']}[k];e.className='scan '+m[0];e.innerHTML=`<h2>${m[1]}</h2><p>${m[2]}</p>`;if(k!=='none'){S.log.unshift([hm()+' '+m[1],t?t.c.slice(0,8):'QR falso',k==='ok'?'good':'warn'])}renderDoor();renderRep()}
+
+function renderCard(){
+$('#bal').textContent=mt(S.bal);
+$('#tops').innerHTML=[200,500,1000,2000].map(v=>`<button data-act="topup" data-v="${v}"><span>Recarregar</span><b>${mt(v)}</b></button>`).join('');
+$('#topnote').textContent=S.mode==='online'?'Pagas pelo telemóvel via PaySuite e recebes o valor completo no cartão.':'O operador recebe o dinheiro. O valor fica como dívida do tablet até ser pago pela PaySuite.';
+document.querySelectorAll('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+$('#menu').innerHTML=P.map((p,i)=>`<button data-act="buy" data-i="${i}"><span>${p[0]}</span><b>${mt(p[1])}</b></button>`).join('');
+const pc=Math.min(100,S.debt/F.limit*100);
+$('#debt').innerHTML=`<div class="ln"><span>Dívida em aberto</span><b>${mt(S.debt)}</b></div><div class="gauge"><i style="width:${pc}%"></i></div><p class="mu">Limite por tablet: ${mt(F.limit)}</p>${S.debt>0?`<p class="warn" style="margin-top:8px">Payout deste evento bloqueado até a dívida ser paga.</p><button class="cta" data-act="paydebt">Pagar dívida pela PaySuite</button>`:'<p class="good" style="margin-top:8px">Sem dívida. Payout livre.</p>'}`}
+
+function renderRep(){
+$('#kpi').innerHTML=[['Bilhetes vendidos',A.n],['Entradas',S.ent],['Recargas',mt(W.top)],['Consumo em bares',mt(W.pos)]].map(k=>`<div><span class="mu">${k[0]}</span><b>${k[1]}</b></div>`).join('');
+const mx=Math.max(...H.map(h=>h[1]),1);
+$('#bars').innerHTML=H.map(h=>`<div><span>${h[1]}</span><i style="height:${h[1]/mx*80}%"></i><span>${h[0]}</span></div>`).join('');
+const r=[['Receita de bilhetes',A.paid],['Taxas de serviço aos clientes',A.cf],['Tecnoincubadora, taxa sobre bilhetes',A.pf],['Tecnoincubadora, taxa sobre recargas',W.fee],['Nova Era, serviços de campo',A.nf],['Promotor, líquido de bilhetes',A.net],['Saldo por devolver nos cartões',S.bal],['Dívida em numerário',S.debt]];
+$('#fin').innerHTML=r.map(x=>`<div class="ln"><span>${x[0]}</span><b>${mt(x[1])}</b></div>`).join('')+`<div class="ln tot"><span>Payout do evento</span><b class="${S.debt>0?'warn':'good'}">${S.debt>0?'Bloqueado':'Libertado'}</b></div>`}
+
+function renderFees(){const L=[['pct','Taxa A da Tecnoincubadora sobre bilhetes (%)'],['min','Mínimo por bilhete (MT)'],['cpct','Taxa de serviço ao cliente (%)'],['cap','Limite da taxa ao cliente por bilhete (MT)'],['topup','Taxa B sobre recargas (%)'],['nv','Taxa de serviço da Nova Era, de 3 a 8 (%)'],['limit','Limite de dívida por tablet (MT)']];
+$('#fees').innerHTML=L.map(l=>`<label>${l[1]}<input type="number" step="any" inputmode="decimal" data-k="${l[0]}" value="${F[l[0]]}"></label>`).join('')}
+function sim(){const l=+$('#sl').value||0,d=Math.min(100,+$('#sd').value||0),p=l*(1-d/100),f=fees(l,p);$('#simout').innerHTML=`<div class="ln"><span>Cliente paga</span><b>${mt(p+f.cf)}</b></div><div class="ln"><span>Tecnoincubadora (sobre o preço de tabela)</span><b>${mt(f.pf)}</b></div><div class="ln"><span>Nova Era</span><b>${mt(f.nf)}</b></div><div class="ln tot"><span>Promotor fica com</span><b class="${f.net<0?'warn':'good'}">${mt(f.net)}</b></div>${f.net<0?'<p class="warn">Promoção bloqueada: o promotor ficaria com saldo negativo.</p>':'<p class="good">Promoção permitida.</p>'}`}
+const render=()=>{renderBuy();renderDoor();renderCard();renderRep()};
+
+const acts={
+tab(b){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));['buy','door','card','rep','fee'].forEach(t=>$('#s-'+t).hidden=t!==b.dataset.t);scrollTo(0,0)},
+q(b){const t=b.dataset.t;S.q[t]=Math.max(0,Math.min(10,S.q[t]+ +b.dataset.d));renderBuy()},
+promo(){const c=$('#promo').value.trim().toUpperCase();if(c==='NOVA20'){S.disc=20;$('#pm').textContent='Desconto de 20% aplicado.'}else{S.disc=0;$('#pm').textContent=c?'Código inválido ou expirado.':''}renderBuy()},
+pay(b){const x=totals();if(!x.n)return toast('Escolhe pelo menos um bilhete.');b.disabled=true;b.textContent='A confirmar pagamento…';setTimeout(()=>{T.forEach(t=>{for(let i=0;i<S.q[t.id];i++){const p=t.p*(1-S.disc/100);S.tk.push({n:t.nome,c:'NE'+Math.random().toString(36).slice(2,10).toUpperCase(),st:'valid'});sell(t.p,p,1)}S.q[t.id]=0});b.disabled=false;b.textContent='Pagar com PaySuite';toast('Pagamento confirmado. Bilhetes emitidos.');render()},900)},
+scan(){const t=S.tk.find(k=>k.st==='valid');if(!t)return door('none');t.st='used';S.last=t;S.ent++;H[H.length-1][1]++;door('ok',t);renderBuy()},
+dup(){if(!S.last)return door('none');S.rej++;door('dup',S.last)},
+fake(){S.rej++;door('bad')},
+mode(b){S.mode=b.dataset.m;renderCard()},
+topup(b){const v=+b.dataset.v,fee=v*F.topup/100;if(S.mode==='cash'){if(S.debt+v+fee>F.limit)return toast('Limite de dívida do tablet atingido. Paga a dívida pela PaySuite.');S.debt+=v+fee}S.bal+=v;W.top+=v;W.fee+=fee;toast('Cartão recarregado com '+mt(v)+'.');renderCard();renderRep()},
+buy(b){const p=P[+b.dataset.i];if(S.bal<p[1])return toast('Saldo insuficiente. Recarrega o cartão.');S.bal-=p[1];W.pos+=p[1];renderCard();renderRep()},
+paydebt(){S.debt=0;toast('Dívida paga pela PaySuite. Payout libertado.');renderCard();renderRep()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act])acts[b.dataset.act](b)});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){let v=+e.target.value;if(isNaN(v)||v<0)v=0;if(k==='nv'&&(v<3||v>8)){toast('A taxa da Nova Era tem de ficar entre 3% e 8%.');v=Math.min(8,Math.max(3,v||3))}F[k]=v;render()}if(e.target.id==='sl'||e.target.id==='sd'||k)sim()});
+renderFees();sim();render();
+</script>
+</body>
+</html>

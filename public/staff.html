@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nova Era Equipa</title>
+<style>
+:root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mu:#A7A2D1;--line:#322C6B;--gold:#FFB627;--ok:#3BD6A8;--okbg:#0F3B30;--bad:#FF7BA6;--badbg:#4A1531;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 calc(76px + env(safe-area-inset-bottom,0))}
+.w{max-width:560px;margin:0 auto;padding:14px}h1,h2{margin:0 0 10px}h2{font-size:22px;margin-top:18px}.mu{color:var(--mu);font-size:14px}
+input{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;font:inherit;margin:6px 0}
+button{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;font:600 15px system-ui;cursor:pointer}
+.go{background:var(--gold);color:#2A1D00;border:0;width:100%;font-size:17px;margin-top:8px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0))}nav button{flex:1;border:0;background:none;color:var(--mu)}nav button.on{color:var(--ink);background:var(--line)}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.res{border-radius:18px;padding:26px 14px;text-align:center;border:2px dashed var(--line);margin:10px 0}.res h1{font-size:30px}.res.ok{background:var(--okbg);border:2px solid var(--ok);color:var(--ok)}.res.bad{background:var(--badbg);border:2px solid var(--bad);color:var(--bad)}
+video{width:100%;border-radius:14px;background:#000;max-height:240px}.ln{display:flex;justify-content:space-between;padding:5px 0;gap:10px}.big{font-size:34px;font-weight:800}
+.err{color:var(--bad);font-weight:600}.bars{display:flex;align-items:flex-end;gap:6px;height:100px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.bars i{display:block;background:var(--gold);border-radius:4px 4px 0 0;min-height:2px}
+.pr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.pr b{min-width:24px;text-align:center}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
+let T=sessionStorage.getItem('t'),U=sessionStorage.getItem('u')||'',EV=null,tab='door',CAT=[],cart={},card='',stream=null,lastScan={c:'',t:0},cnt={ok:0,no:0};
+async function call(path,method,body){
+  const r=await fetch(path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},T?{Authorization:'Bearer '+T}:{}),body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&T){logout();throw new Error('Sessão expirada')}
+  if(!r.ok)throw new Error(j.error||'Erro');return j;
+}
+function logout(){sessionStorage.clear();T=null;stop();login()}
+function login(msg){
+  $('#app').innerHTML=`<h1>Nova Era · Equipa</h1><p class="mu">Entra com o teu telemóvel e PIN.</p><input id="ph" type="tel" placeholder="+258 84 000 0000" autocomplete="username"><input id="pn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar</button>`;
+  $('#lg').onclick=async()=>{try{const j=await call('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);start()}catch(e){login(e.message)}};
+}
+async function start(){
+  try{EV=(await call('/api/event?slug=noite-nova-era')).event;const c=await call('/api/pos?event_id='+EV.id);CAT=c.items.filter(i=>i.product_id)}catch(e){return login(e.message)}
+  show('door');
+}
+function shell(inner){
+  $('#app').innerHTML=`<div class="ln"><div><b>${esc(EV.name)}</b><div class="mu">${esc(U)}</div></div><button id="out">Sair</button></div>${inner}<nav><button data-t="door" class="${tab==='door'?'on':''}">Porta</button><button data-t="cash" class="${tab==='cash'?'on':''}">Caixa e bar</button><button data-t="rep" class="${tab==='rep'?'on':''}">Relatório</button></nav>`;
+  $('#out').onclick=logout;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+}
+function show(t){stop();tab=t;({door,cash,rep})[t]()}
+function stop(){if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}}
+
+function door(){
+  shell(`<h2>Controlo de acesso</h2><video id="v" playsinline muted hidden></video><div class="row" style="margin:8px 0"><button id="cam">Ligar câmara</button></div><input id="cd" placeholder="Ou escreve/cola o código do bilhete"><button class="go" id="sc">Validar código</button><div class="res" id="rs"><h1>Pronto</h1><p class="mu">Aponta a câmara ao QR do bilhete.</p></div><div class="row"><div class="box"><span class="mu">Entradas</span><div class="big" id="n1">${cnt.ok}</div></div><div class="box"><span class="mu">Recusados</span><div class="big" id="n2">${cnt.no}</div></div></div>`);
+  $('#sc').onclick=()=>{const c=$('#cd').value.trim();if(c){scan(c);$('#cd').value=''}};
+  $('#cam').onclick=async()=>{
+    if(!('BarcodeDetector' in window))return alert('Este navegador não lê QR pela câmara. Usa o Chrome no Android ou escreve o código.');
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#v');v.srcObject=stream;v.hidden=false;await v.play();const d=new BarcodeDetector({formats:['qr_code']});
+      const loop=async()=>{if(!stream)return;try{const r=await d.detect(v);if(r[0]){const c=r[0].rawValue,n=Date.now();if(c!==lastScan.c||n-lastScan.t>3000){lastScan={c,t:n};await scan(c)}}}catch(e){}setTimeout(loop,350)};loop()}catch(e){alert('Sem acesso à câmara')}
+  };
+}
+async function scan(code){
+  const rs=$('#rs');if(!rs)return;
+  try{const j=await call('/api/scan','POST',{code,event_id:EV.id});const m={ok:['ok','Entrada libertada',j.type||''],duplicate:['bad','Bilhete já usado',''],invalid:['bad','Bilhete inválido',''],wrong_event:['bad','Bilhete de outro evento',''],cancelled:['bad','Bilhete cancelado','']}[j.result];
+    j.result==='ok'?cnt.ok++:cnt.no++;rs.className='res '+m[0];rs.innerHTML=`<h1>${m[1]}</h1><p>${esc(m[2])}</p>`;$('#n1').textContent=cnt.ok;$('#n2').textContent=cnt.no;if(navigator.vibrate)navigator.vibrate(j.result==='ok'?80:[150,80,150])}
+  catch(e){rs.className='res bad';rs.innerHTML='<h1>Erro</h1><p>'+esc(e.message)+'</p>'}
+}
+
+function cash(){
+  const total=CAT.reduce((a,p)=>a+(cart[p.product_id]||0)*p.price,0);
+  shell(`<h2>Cartão</h2><input id="cn" placeholder="Número do cartão (ex.: NE-0001)" value="${esc(card)}"><div class="row"><button id="is">Emitir cartão</button><button id="bl">Ver saldo</button></div><div class="box" id="st"><span class="mu">Escolhe uma acção.</span></div>
+  <h2>Recarregar em numerário</h2><div class="row">${[200,500,1000,2000].map(v=>`<button data-v="${v}">${mt(v)}</button>`).join('')}</div><p class="mu">A recarga fica como dívida do tablet até ser paga pela PaySuite.</p>
+  <h2>Bar</h2><div class="box">${CAT.map(p=>`<div class="pr"><span>${esc(p.name)} <span class="mu">${mt(p.price)}</span></span><span class="row" style="flex:none;align-items:center"><button data-m="${p.product_id}">−</button><b>${cart[p.product_id]||0}</b><button data-p="${p.product_id}">+</button></span></div>`).join('')}<div class="ln big" style="margin-top:8px"><span>Total</span><span>${mt(total)}</span></div><button class="go" id="cb" ${total?'':'disabled'}>Cobrar do cartão</button></div>`);
+  const num=()=>{card=$('#cn').value.trim();return card},msg=(h,c)=>{$('#st').innerHTML=`<span class="${c||''}">${h}</span>`};
+  $('#is').onclick=async()=>{if(!num())return;try{await call('/api/card','POST',{action:'issue',event_id:EV.id,card_number:card});msg('Cartão '+esc(card)+' emitido. Saldo 0 MT.')}catch(e){msg(esc(e.message),'err')}};
+  $('#bl').onclick=async()=>{if(!num())return;try{const j=await call('/api/card?event_id='+EV.id+'&number='+encodeURIComponent(card));msg('Saldo: <b class="big">'+mt(j.balance)+'</b>')}catch(e){msg(esc(e.message),'err')}};
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{if(!num())return;try{const j=await call('/api/card','POST',{action:'cash_topup',event_id:EV.id,card_number:card,amount:+b.dataset.v,idem:crypto.randomUUID()});msg('Recarregado. Saldo: <b class="big">'+mt(j.balance)+'</b><br><span class="mu">Dívida em aberto do evento: '+mt(j.debt_open)+'</span>')}catch(e){msg(esc(e.message),'err')}});
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cart[b.dataset.p]=(cart[b.dataset.p]||0)+1;cash()});
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cart[b.dataset.m]=Math.max(0,(cart[b.dataset.m]||0)-1);cash()});
+  $('#cb').onclick=async()=>{if(!num())return;const items=CAT.filter(p=>cart[p.product_id]).map(p=>({product_id:p.product_id,qty:cart[p.product_id]}));
+    try{const j=await call('/api/pos','POST',{event_id:EV.id,point_id:CAT[0].point_id,card_number:card,items,ref:crypto.randomUUID()});cart={};cash();msg('Venda de '+mt(j.total)+' feita. Saldo: <b class="big">'+mt(j.balance)+'</b>','')}
+    catch(e){msg(e.message==='insufficient_balance'?'Saldo insuficiente. Recarrega o cartão.':esc(e.message),'err')}};
+}
+
+async function rep(){
+  shell('<h2>Relatório do evento</h2><p class="mu">A carregar…</p>');
+  try{const j=await call('/api/report?event_id='+EV.id),f=j.financial||{},n=Number;
+    const rows=[['Bilhetes vendidos',f.tickets_sold],['Receita de bilhetes',mt(f.ticket_revenue)],['Taxas de serviço aos clientes',mt(f.customer_fees)],['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['Nova Era (serviços de campo)',mt(f.novaera_fee_total)],['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário',mt(j.debt.open_debt)]];
+    const ent=j.door.reduce((a,h)=>a+n(h.entries),0),mx=Math.max(1,...j.door.map(h=>n(h.entries)));
+    $('#app').querySelector('h2').outerHTML='<h2>Relatório do evento</h2>';
+    $('#app').querySelector('.mu').outerHTML=`<div class="box">${rows.map(r=>`<div class="ln"><span>${r[0]}</span><b>${r[1]==null?0:r[1]}</b></div>`).join('')}<div class="ln"><span>Payout</span><b class="${n(j.debt.open_debt)>0?'err':''}">${n(j.debt.open_debt)>0?'Bloqueado por dívida':'Livre'}</b></div></div><h2>Entradas (${ent}) · Cartões emitidos (${j.cards})</h2><div class="box"><div class="bars">${j.door.map(h=>`<div><i style="height:${n(h.entries)/mx*80}px"></i>${new Date(h.hour).getHours()}h<br>${h.entries}</div>`).join('')||'<span class="mu">Sem leituras ainda.</span>'}</div></div><h2>Vendas por ponto</h2><div class="box">${j.pos.map(p=>`<div class="ln"><span>${esc(p.pos_point)} (${p.sales_count})</span><b>${mt(p.revenue)}</b></div>`).join('')||'<span class="mu">Sem vendas ainda.</span>'}</div><button class="go" onclick="rep()">Actualizar</button>`}
+  catch(e){$('#app').insertAdjacentHTML('beforeend','<p class="err">'+esc(e.message)+'</p>')}
+}
+T?start():login();
+</script>
+</body>
+</html>
