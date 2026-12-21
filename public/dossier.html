@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR+ Nova Era — Dossier do Evento</title>
+<meta name="theme-color" content="#09071b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09071b;--sf:rgba(255,255,255,.055);--sf2:rgba(255,255,255,.09);--ink:#f7f5ff;--mu:#aaa4c9;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.2);--violet:#8b5cf6;--gold:#fbbf24;--on-gold:#241700;--ok:#34d399;--bad:#fb7185;--grad:linear-gradient(135deg,#8b5cf6 0%,#ec4899 52%,#f59e0b 100%);--grad2:linear-gradient(135deg,#6d28d9 0%,#4c1d95 55%,#1e1b4b 100%)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 520px at 10% -8%,rgba(139,92,246,.28),transparent 60%),radial-gradient(760px 500px at 92% 6%,rgba(236,72,153,.16),transparent 62%),linear-gradient(180deg,#09071b,#0d0a27 55%,#09071b)}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0;line-height:1.08;letter-spacing:-.02em}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800}h2{font-size:21px;font-weight:800;margin-bottom:10px}h3{font-size:16px;font-weight:700}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px);background:rgba(9,7,27,.82);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top .left{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-family:'Bricolage Grotesque',Georgia,serif;font-size:17px;text-decoration:none}
+.brand .logo{display:inline-grid;place-items:center;background:var(--grad);color:#fff;border-radius:10px;padding:5px 9px;font-weight:800}
+.top .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{background:rgba(9,7,27,.6);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font:inherit;max-width:280px}
+button,.btn{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 13px;font:700 13px Figtree,system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:rgba(255,255,255,.14)}
+button.primary{background:var(--grad);border:0;color:#fff;box-shadow:0 10px 24px rgba(139,92,246,.3)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+.mu{color:var(--mu);font-size:13px}
+.cover{position:relative;overflow:hidden;background:var(--grad2);border:1px solid var(--line2);border-radius:24px;padding:26px;margin-bottom:18px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.cover:before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,.5),transparent 65%);right:-90px;top:-130px}
+.cover:after{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.35),transparent 65%);left:-80px;bottom:-140px}
+.cover .in{position:relative;z-index:1}
+.cover .k{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e9d5ff;margin-bottom:8px}
+.cover .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{background:rgba(9,7,27,.45);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(10px)}
+.kpi span{display:block;font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi b{display:block;font-family:'Bricolage Grotesque',Georgia,serif;font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;backdrop-filter:blur(12px)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:top}
+th{color:var(--mu);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.ln:last-child{border:0}
+.ln b{font-weight:700;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;background:var(--sf2);border:1px solid var(--line)}
+.pill.ok{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.35);color:var(--ok)}
+.pill.bad{background:rgba(113,113,133,.14);border-color:var(--line);color:var(--bad)}
+.empty{color:var(--mu);font-size:13px;padding:6px 0}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--mu);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff!important;color:#111!important;font-size:11px}
+  body:before{display:none}
+  .top,.no-print{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .cover,.card,.kpi{background:#fff!important;color:#111!important;border:1px solid #bbb!important;box-shadow:none!important;backdrop-filter:none!important}
+  .cover:before,.cover:after{display:none}
+  .cover .k,.chip,.mu,.kpi span{color:#444!important}
+  .chip{background:#f3f3f3!important;border-color:#ccc!important}
+  th,td,.ln{border-color:#ddd!important;color:#111!important}
+  th{color:#444!important}
+  .card{break-inside:avoid-page;margin:10px 0;padding:12px}
+  .kpi b{color:#111!important}
+}
+</style>
+</head>
+<body>
+<header class="top no-print"><div class="left"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era · Dossier</span></a><select id="evsel" style="display:none"></select></div>
+<div class="actions"><a class="btn" id="back" href="/admin.html">← Voltar</a><button class="primary" id="pdf">🖨 Imprimir / PDF</button><button id="csv">⬇ Exportar CSV</button></div></header>
+<main class="wrap" id="app"><p class="mu" style="padding:40px 0;text-align:center">A carregar dossier…</p></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
+const num=n=>Number(n||0).toLocaleString('pt-PT');
+const dt=d=>d?new Date(d).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'}):'—';
+const dOnly=d=>d?new Date(d).toLocaleDateString('pt-PT',{timeZone:'Africa/Maputo'}):'—';
+const token=sessionStorage.getItem('t')||sessionStorage.getItem('pt')||'';
+const isAdminToken=!!sessionStorage.getItem('t');
+const Q=new URLSearchParams(location.search);
+let EVENT_ID=Q.get('event_id')||sessionStorage.getItem('ev')||'';
+let EVENTS=[];
+$('#back').href=isAdminToken?'/admin.html':'/promotor.html';
+async function api(path,opt){
+  const r=await fetch(path,Object.assign({headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{})},opt||{}));
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Erro');
+  return j;
+}
+async function boot(){
+  if(!token){$('#app').innerHTML='<div class="card" style="max-width:520px;margin:40px auto;text-align:center"><h2>Precisas de sessão</h2><p class="mu">Entra no painel de gestão ou no portal do promotor para abrir o dossier.</p><div class="actions no-print" style="justify-content:center;margin-top:12px"><a class="btn" href="/admin.html">Painel Admin</a><a class="btn" href="/promotor.html">Portal do Promotor</a></div></div>';return}
+  try{
+    const j=await api('/api/events');EVENTS=j.events||[];
+    if(!EVENTS.find(e=>e.id===EVENT_ID))EVENT_ID=EVENTS.length?EVENTS[0].id:'';
+    const sel=$('#evsel'); if(EVENTS.length>1){sel.style.display='';sel.innerHTML=EVENTS.map(e=>`<option value="${e.id}" ${e.id===EVENT_ID?'selected':''}>${esc(e.name)}</option>`).join('');sel.onchange=()=>{EVENT_ID=sel.value;load()};}
+    if(!EVENT_ID){$('#app').innerHTML='<div class="card">Sem eventos disponíveis.</div>';return}
+    load();
+  }catch(e){$('#app').innerHTML='<div class="card" style="color:var(--bad)">'+esc(e.message)+'</div>'}
+}
+async function load(){
+  $('#app').innerHTML='<p class="mu" style="padding:40px 0;text-align:center">A carregar dossier…</p>';
+  try{
+    const d=await api('/api/dossier?event_id='+encodeURIComponent(EVENT_ID));
+    const e=d.event,f=d.financial||{};
+    const stCls={published:'ok',live:'ok'}[e.status]||'';
+    const tbl=(head,rows,empty)=>`<table><thead><tr>${head.map(h=>`<th class="${h.n?'num':''}">${esc(h.t||h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${head[i]&&head[i].n?'num':''}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="empty">${empty||'Sem registos.'}</td></tr>`}</tbody></table>`;
+    const kpis=[
+      ['Receita de bilhetes',mt(f.ticket_revenue)],['Total cobrado',mt(f.total_collected)],['Líquido promotor',mt(f.promoter_net_total)],
+      ['Consumo em bares',mt(f.pos_revenue)],['Bilhetes vendidos',num(f.tickets_sold)],['Saldo nos cartões',mt(f.wallets_unspent_balance)],
+      ['Dívida em numerário',mt(f.cash_debt_open)],['IVA incluído ('+d.vat_pct+'%)',mt(d.vat_included)],
+    ];
+    const finLines=[
+      ['Valor bruto de tabela',mt(f.gross_list_value)],['Descontos',mt(f.discounts)],['Receita de bilhetes',mt(f.ticket_revenue)],
+      ['Taxa de serviço aos clientes',mt(f.customer_fees)],['Total cobrado',mt(f.total_collected)],
+      ['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['QR+ / Nova Era (serviços de campo)',mt(f.novaera_fee_total)],
+      ['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],
+      ['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário em aberto',mt(f.cash_debt_open)],
+      ['Bilhetes de cortesia',num(f.complimentary_tickets)],['IVA incluído ('+d.vat_pct+'%)',mt(d.vat_included)],
+    ];
+    $('#app').innerHTML=`
+    <section class="cover"><div class="in"><div class="k">Dossier completo do evento · QR+ Nova Era</div><h1>${esc(e.name)}</h1>
+      <div class="meta"><span class="chip">📅 ${dt(e.starts_at)}</span><span class="chip">📍 ${esc([e.venue,e.city].filter(Boolean).join(', ')||'Local a definir')}</span><span class="chip">Promotor: ${esc(e.promoter_name)}</span><span class="pill ${stCls}">${esc(e.status)}</span></div>
+      <p class="mu" style="color:#ddd4ff;margin:14px 0 0">NUIT ${esc(e.nuit||'—')} · Rep. legal: ${esc(e.legal_rep_name||'—')} · Contacto: ${esc(e.contact_phone||'—')} ${esc(e.contact_email||'')} · Plano: ${esc(e.plan_code||'—')} (${esc(e.plan_status||'—')})<br>Gerado em ${dt(d.generated_at)} por ${esc(d.generated_by)}</p>
+    </div></section>
+    <div class="kpis">${kpis.map(k=>`<div class="kpi"><span>${esc(k[0])}</span><b>${k[1]}</b></div>`).join('')}</div>
+    <div class="grid2">
+      <div class="card"><h2>Resumo financeiro</h2>${finLines.map(l=>`<div class="ln"><span>${esc(l[0])}</span><b>${l[1]}</b></div>`).join('')}</div>
+      <div class="card"><h2>Cartões e dívidas</h2>
+        <div class="ln"><span>Cartões emitidos</span><b>${num(d.cards.total)}</b></div>
+        <div class="ln"><span>Cartões activos</span><b>${num(d.cards.active)}</b></div>
+        <div class="ln"><span>Cartões bloqueados</span><b>${num(d.cards.blocked)}</b></div>
+        <div class="ln"><span>Cartões reembolsados</span><b>${num(d.cards.refunded)}</b></div>
+        <div class="ln"><span>Saldo por devolver</span><b>${mt(d.cards.outstanding_balance)}</b></div>
+        <div class="ln"><span>Dívida total gerada</span><b>${mt(d.debts.total_due)}</b></div>
+        <div class="ln"><span>Dívida paga</span><b>${mt(d.debts.total_paid)}</b></div>
+        <div class="ln"><span>Dívida em aberto</span><b>${mt(d.debts.open_debt)}</b></div>
+      </div>
+    </div>
+    <div class="card"><h2>Tipos de bilhete</h2>${tbl([{t:'Tipo'},{t:'Preço tabela',n:1},{t:'Capacidade',n:1},{t:'Vendidos',n:1},{t:'Cortesias',n:1},{t:'Receita',n:1},{t:'Taxa plataforma',n:1},{t:'Taxa QR+',n:1},{t:'Líquido promotor',n:1}],
+      d.ticket_types.map(t=>[esc(t.name),mt(t.list_price),num(t.quantity),num(t.sold),num(t.complimentary),mt(t.revenue),mt(t.platform_fee),mt(t.novaera_fee),mt(t.promoter_net)]),'Sem tipos de bilhete.')}</div>
+    <div class="card"><h2>Encomendas (${d.orders.length})</h2>${tbl([{t:'Factura'},{t:'Estado'},{t:'Comprador'},{t:'Contacto'},{t:'Bilhetes',n:1},{t:'Total pago',n:1},{t:'Data'}],
+      d.orders.map(o=>[esc(o.invoice_number||o.id.slice(0,8)),esc(o.status),esc(o.invoice_name||'—'),esc(o.buyer_email||o.buyer_phone||'—'),num(o.tickets_count),mt(o.total_paid),dt(o.created_at)]),'Sem encomendas.')}</div>
+    <div class="grid2">
+      <div class="card"><h2>Portas por hora</h2>${tbl([{t:'Hora'},{t:'Entradas',n:1},{t:'Duplicados',n:1},{t:'Recusados',n:1}],
+        d.door_hourly.map(h=>[new Date(h.hour).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Maputo'}),num(h.entries),num(h.duplicates),num(h.rejected)]),'Sem leituras.')}
+        <h3 style="margin-top:14px">Leituras por resultado</h3>${tbl(['Resultado',{t:'Total',n:1}],d.scan_summary.map(s=>[esc(s.result),num(s.n)]),'Sem leituras.')}</div>
+      <div class="card"><h2>Bar / POS</h2>${tbl([{t:'Ponto de venda'},{t:'Vendas',n:1},{t:'Receita',n:1}],d.pos_points.map(p=>[esc(p.pos_point),num(p.sales_count),mt(p.revenue)]),'Sem vendas no bar.')}
+        <h3 style="margin-top:14px">Produtos vendidos</h3>${tbl([{t:'Produto'},{t:'Qtd.',n:1},{t:'Receita',n:1}],d.pos_products.map(p=>[esc(p.name||'—'),num(p.qty),mt(p.revenue)]),'Sem produtos vendidos.')}</div>
+    </div>
+    <div class="card"><h2>Payouts</h2>${tbl([{t:'Beneficiário'},{t:'Tipo'},{t:'Valor',n:1},{t:'Estado'},{t:'Criado'}],d.payouts.map(p=>[esc(p.beneficiary_name),esc(p.beneficiary_kind),mt(p.amount),esc(p.status),dt(p.created_at)]),'Sem payouts.')}</div>
+    <div class="card"><h2>Reembolsos</h2>${tbl([{t:'Tipo'},{t:'Referência'},{t:'Valor',n:1},{t:'Taxa retida',n:1},{t:'Estado'},{t:'Motivo'},{t:'Pedido'}],d.refunds.map(r=>[esc(r.kind),esc(r.invoice_number||r.card_number||'—'),mt(r.amount),mt(r.fee_retained),esc(r.status),esc(r.reason||'—'),dt(r.requested_at)]),'Sem reembolsos.')}</div>
+    <div class="grid2">
+      <div class="card"><h2>Promoções</h2>${tbl([{t:'Nome'},{t:'Tipo'},{t:'Código'},{t:'Valor'},{t:'Usos',n:1},{t:'Estado'}],d.promotions.map(p=>[esc(p.name),esc(p.kind),esc(p.code||'—'),p.discount_type==='percent'?esc(p.discount_value)+'%':(p.discount_value?mt(p.discount_value):(p.topup_bonus_value?mt(p.topup_bonus_value):'—')),num(p.used_count)+(p.max_uses?'/'+p.max_uses:''),esc(p.status)]),'Sem promoções.')}</div>
+      <div class="card"><h2>Contas contabilísticas (livro-razão)</h2>${d.balances.map(b=>`<div class="ln"><span>${esc(b.kind)}</span><b>${mt(b.balance)}</b></div>`).join('')||'<div class="empty">Sem movimentos.</div>'}</div>
+    </div>
+    <div class="card"><h2>Dívidas em numerário (últimas ${d.debt_list.length})</h2>${tbl([{t:'Data'},{t:'Operador'},{t:'Cartão'},{t:'Recarga',n:1},{t:'Taxa',n:1},{t:'Total',n:1},{t:'Pago',n:1},{t:'Estado'}],d.debt_list.map(x=>[dt(x.created_at),esc(x.operator_name||'—'),esc(x.card_number||'—'),mt(x.topup_amount),mt(x.fee_amount),mt(x.amount_due),mt(x.amount_paid),esc(x.status)]),'Sem dívidas.')}</div>
+    <footer><span>QR+ Nova Era (Sistema) · Tecnoincubadora · ${esc(e.promoter_name)}</span><span>Dossier gerado em ${dt(d.generated_at)}</span></footer>`;
+    $('#pdf').onclick=()=>window.print();
+    $('#csv').onclick=async()=>{try{const r=await fetch('/api/dossier?event_id='+encodeURIComponent(EVENT_ID)+'&format=csv',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw new Error('Erro ao exportar');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='dossier-'+(e.slug||'evento')+'.csv';a.click();URL.revokeObjectURL(a.href)}catch(err){alert(err.message)}};
+  }catch(err){$('#app').innerHTML='<div class="card" style="color:var(--bad)">'+esc(err.message)+'</div>'}
+}
+boot();
+</script>
+</body>
+</html>

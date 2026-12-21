@@ -71,6 +71,20 @@ details{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;font-weight:600;color:#d9d2ff;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
 summary:before{content:"+";display:grid;place-items:center;width:20px;height:20px;border-radius:7px;background:var(--sf2);border:1px solid var(--line);font-weight:800}
 details[open] summary:before{content:"−"}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 18px}
+.tabs button{border-radius:999px;padding:9px 15px;background:var(--sf);border:1px solid var(--line);color:var(--mu)}
+.tabs button.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(139,92,246,.3)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+.kpi span{display:block;font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi b{display:block;font-family:'Bricolage Grotesque',Georgia,serif;font-size:21px;margin-top:3px;letter-spacing:-.02em}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th,.tbl td{text-align:left;padding:8px 7px;border-bottom:1px solid var(--line);font-size:12.5px;vertical-align:top}
+.tbl th{color:var(--mu);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.tbl td.num,.tbl th.num{text-align:right;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--mu);font-size:13px;text-align:center}
 footer a{text-decoration:none}
 @media(max-width:820px){.auth-grid{grid-template-columns:1fr;padding-top:24px}.stat-row{grid-template-columns:1fr}}
@@ -81,7 +95,7 @@ footer a{text-decoration:none}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
-let T=sessionStorage.getItem('pt'),U=sessionStorage.getItem('pu')||'';
+let T=sessionStorage.getItem('pt'),U=sessionStorage.getItem('pu')||'',PTAB='eventos';
 async function api(path,method,body){
   const r=await fetch(path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},T?{Authorization:'Bearer '+T}:{}),body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
@@ -131,13 +145,16 @@ function render(){
   };
 }
 async function portal(){
-  $('#app').innerHTML=`<header class="top"><div class="inner"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a><div class="right"><a href="/">Ver site</a><a href="/termos.html" target="_blank">Termos</a><button id="out">Sair</button></div></div></header>
+  $('#app').innerHTML=`<header class="top"><div class="inner"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a><div class="right"><a href="/">Ver site</a><a href="/termos.html" target="_blank">Termos</a><a href="/admin.html">Admin</a><button id="out">Sair</button></div></div></header>
   <div class="wrap"><div id="v"><p class="mu" style="padding:40px 0">A carregar…</p></div></div>`;
   $('#out').onclick=logout;
   try{
     const [ej,pj]=await Promise.all([api('/api/events'),api('/api/promoter').catch(()=>({organization:null,plans:[],fees:{}}))]);
     const evs=ej.events||[],org=pj.organization,plans=pj.plans||[],F=pj.fees||{};
+    const fin=(PTAB==='financeiro')?await api('/api/finance').catch(err=>({error:err.message})):null;
     const mzn=v=>Number(v||0).toLocaleString('pt-PT')+' MT';
+    const num=v=>Number(v||0).toLocaleString('pt-PT');
+    const dt=d=>d?new Date(d).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'}):'—';
     const fv=(k,d)=>F[k]&&F[k].value!=null?F[k].value:d;
     const rules=[
       ['Taxa da plataforma (Tecnoincubadora) por bilhete', `${fv('platform_fee_ticket_pct',10)}% do preço de tabela · mínimo ${mzn(fv('platform_fee_ticket_min',20))}`],
@@ -158,7 +175,7 @@ async function portal(){
       else if(org.plan_status==='active') planStatusTxt='Subscrição activa'+(org.subscription_renews_at?' · próxima renovação: '+new Date(org.subscription_renews_at).toLocaleDateString('pt-PT'):'');
       else planStatusTxt='Subscrição: '+org.plan_status;
     }
-    const planCards=org?`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>O teu plano</h3><p class="mu" style="margin:2px 0 0">${esc(org.name)} · ${esc(org.plan_name||org.plan_code||'Sem plano')}${org.plan_status==='trial'?' (trial)':''}</p></div><span class="pill ${org.plan_status==='active'?'ok':(org.status!=='approved'?'warn':'warn')}">${esc(org.plan_status==='active'?'Activo':(org.plan_status==='trial'?'Trial':'Pendente'))}</span></div>
+    const planCards=org?`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3>O teu plano</h3><p class="mu" style="margin:2px 0 0">${esc(org.name)} · ${esc(org.plan_name||org.plan_code||'Sem plano')}${org.plan_status==='trial'?' (trial)':''}</p></div><span class="pill ${org.plan_status==='active'?'ok':'warn'}">${esc(org.plan_status==='active'?'Activo':(org.plan_status==='trial'?'Trial':'Pendente'))}</span></div>
       <p class="mu" style="margin:10px 0 0">${esc(planStatusTxt)}</p>
       ${org.plan_status==='trial'?`<p class="mu" style="margin:4px 0 0">Eventos usados no trial: <b>${trialUsed}/1</b> · restantes: <b>${trialLeft}</b></p>`:''}
       ${org.subscription_renews_at&&org.plan_status==='active'?`<p class="mu" style="margin:4px 0 0">Mensalidade: <b>${mzn(org.monthly_price_mzn)}/mês</b> · renovação a ${new Date(org.subscription_renews_at).toLocaleDateString('pt-PT')}</p>`:''}
@@ -166,47 +183,87 @@ async function portal(){
       <p class="mu" style="margin:8px 0 0">A subscrição mensal é obrigatória após o trial de 1 evento. As taxas por bilhete abaixo aplicam-se sempre, para além da mensalidade.</p></div>`:`<div class="card" style="margin-bottom:16px"><h3>Sessão de administração</h3><p class="mu" style="margin:4px 0 0">Estás autenticado como equipa da plataforma. As regras de custos gerais estão visíveis abaixo; cada promotor vê o seu plano e estado de trial na própria sessão.</p></div>`;
     const rulesCard=`<div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h3>Regras de custos e comissões</h3><p class="mu" style="margin:2px 0 0">Valores aplicados a todos os eventos e bilhetes vendidos na plataforma.</p></div><a class="btn-ghost" href="/termos.html" target="_blank">Termos e Condições ↗</a></div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:12px">${rules.map(r=>`<div style="background:rgba(9,7,27,.4);border:1px solid var(--line);border-radius:13px;padding:11px 13px"><div class="mu">${esc(r[0])}</div><b style="font-size:13px;display:block;margin-top:3px">${esc(r[1])}</b></div>`).join('')}</div></div>`;
-    const stLabel={draft:'Rascunho',pending_review:'Em revisão',published:'Publicado',live:'Em venda',closed:'Fechado',cancelled:'Cancelado',postponed:'Adiado'};
-    const stCls={published:'ok',live:'ok',pending_review:'warn',postponed:'warn',cancelled:'bad',closed:'bad'};
-    const totalTickets=evs.reduce((a,e)=>a+(e.ticket_types||[]).length,0);
-    const liveCount=evs.filter(e=>['published','live'].includes(e.status)).length;
-    const canCreate=!org||org.status==='approved'&&(org.plan_status==='active'||(org.plan_status==='trial'&&trialUsed<1));
-    $('#v').innerHTML=`<div class="dash-head"><div><span class="eyebrow">Portal do promotor</span><h2>Olá, ${esc(U)} 👋</h2><p>Gere os teus eventos, bilhetes e vendas.</p></div></div>
-    ${planCards}${rulesCard}
-    <div class="stat-row"><div class="stat"><b>${evs.length}</b><span>Eventos criados</span></div><div class="stat"><b>${liveCount}</b><span>Publicados / em venda</span></div><div class="stat"><b>${totalTickets}</b><span>Tipos de bilhete</span></div></div>
-    <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h3>Os meus eventos</h3><p class="mu" style="margin:2px 0 0">Cria eventos, adiciona tipos de bilhete e abre a loja quando estiver publicado.</p></div><button id="newbtn" class="btn-ghost">+ Novo evento</button></div></div>
-    ${evs.map(e=>`<div class="ev-card"><div class="ev-cover"></div>
-      <div class="ev-top"><div><h3>${esc(e.name)}</h3><div class="mu">${esc(e.slug)} · ${new Date(e.starts_at).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'})}${e.venue?' · '+esc(e.venue):''}</div></div><span class="pill ${stCls[e.status]||''}">${esc(stLabel[e.status]||e.status)}</span></div>
-      <div class="tt-list">${(e.ticket_types||[]).length?(e.ticket_types||[]).map(t=>`<div class="tt"><b>${esc(t.name)}</b>${mzn(t.list_price)} · ${t.quantity} un.</div>`).join(''):'<span class="mu">Ainda sem tipos de bilhete — adiciona o primeiro abaixo.</span>'}</div>
-      <div class="row" style="margin-top:12px">${['published','live'].includes(e.status)?`<a class="btn-ghost" href="/?e=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">Abrir loja pública ↗</a>`:'<span class="mu">A loja pública abre quando o evento for publicado.</span>'}</div>
-      <details><summary>Adicionar tipo de bilhete</summary>
-        <div class="grid"><div><label>Nome</label><input id="ttn-${e.id}" placeholder="Normal / VIP"></div><div><label>Preço (MT)</label><input id="ttp-${e.id}" type="number" min="0" step="0.01" value="500"></div><div><label>Quantidade</label><input id="ttq-${e.id}" type="number" min="1" value="100"></div></div>
-        <button type="button" class="go" data-tt="${e.id}">Adicionar bilhete</button>
-      </details>
-    </div>`).join('')||'<div class="card"><p class="mu">Ainda não tens eventos. Propõe o primeiro abaixo.</p></div>'}
-    <div class="card" id="newevent" style="margin-top:18px"><h2>Propor novo evento</h2><p class="mu">O evento fica em revisão até aprovação da plataforma.</p>
-      ${!canCreate?`<div class="alert-done" style="background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35);color:var(--gold)">${org&&org.status!=='approved'?'A tua organização ainda aguarda aprovação.':(org&&org.plan_status==='trial'&&trialUsed>=1?'Trial esgotado (1/1 evento). Escolhe um plano mensal acima para criares novos eventos.':'É necessária uma subscrição activa para criar eventos.')}</div>`:''}
-      <div class="grid"><div><label>Nome *</label><input id="en" placeholder="Nome do evento"></div><div><label>Local</label><input id="ev" placeholder="Venue / sala"></div>
-      <div><label>Cidade</label><input id="ec" value="Maputo"></div><div><label>Capacidade *</label><input id="ecap" type="number" min="1" value="500"></div>
-      <div><label>Início *</label><input id="est" type="datetime-local"></div><div><label>Fim</label><input id="eet" type="datetime-local"></div></div>
-      <label>Descrição</label><textarea id="ed" rows="2" placeholder="Breve descrição do evento"></textarea>
-      <label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;color:var(--ink);font-weight:500;font-size:13px"><input type="checkbox" id="edecl" style="width:auto;margin-top:2px;flex:none"><span>Declaro que sou o organizador responsável deste evento e que <b>não</b> estou a registá-lo em nome de, ou para revenda a, terceiros não cadastrados. Li e aceito os <a href="/termos.html" target="_blank" style="color:#d9d2ff">Termos e Condições</a>.</span></label>
-      <p class="err" id="emsg"></p><button class="go" id="create" ${canCreate?'':'disabled'}>Submeter evento para aprovação</button>
-    </div>
-    <footer><a href="/">Bilheteira</a> · <a href="/termos.html">Termos e Condições</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Painel de gestão</a></footer>`;
-    $('#newbtn').onclick=()=>{$('#newevent').scrollIntoView({behavior:'smooth'});$('#en').focus()};
+    const tabs=`<div class="tabs"><button data-ptab="eventos" class="${PTAB==='eventos'?'on':''}">Eventos</button><button data-ptab="financeiro" class="${PTAB==='financeiro'?'on':''}">Financeiro</button><button data-ptab="dossier" class="${PTAB==='dossier'?'on':''}">Dossier / Relatórios</button></div>`;
+    let content='', handlers=()=>{};
+    if(PTAB==='financeiro'){
+      if(fin.error){content=rulesCard+`<div class="card err">${esc(fin.error)}</div>`;}
+      else{
+        const t=fin.totals||{};
+        const evRows=fin.events||[];
+        const payouts=fin.payouts||[],refunds=fin.refunds||[],balances=fin.balances||[];
+        content=planCards+rulesCard+`
+        <div class="kpis">
+          <div class="kpi"><span>Receita de bilhetes</span><b>${mzn(t.ticket_revenue)}</b></div>
+          <div class="kpi"><span>Total cobrado</span><b>${mzn(t.total_collected)}</b></div>
+          <div class="kpi"><span>Líquido promotor (bilhetes)</span><b>${mzn(t.promoter_net_total)}</b></div>
+          <div class="kpi"><span>Consumo em bares</span><b>${mzn(t.pos_revenue)}</b></div>
+          <div class="kpi"><span>Bilhetes vendidos</span><b>${num(t.tickets_sold)}</b></div>
+          <div class="kpi"><span>Taxa Tecnoincubadora</span><b>${mzn(t.platform_fee_total)}</b></div>
+          <div class="kpi"><span>Saldo por devolver (cartões)</span><b>${mzn(t.wallets_unspent_balance)}</b></div>
+          <div class="kpi"><span>Dívida em numerário</span><b>${mzn(t.cash_debt_open)}</b></div>
+        </div>
+        <div class="card"><h2>Financeiro por evento</h2>
+          <div style="overflow:auto"><table class="tbl"><thead><tr><th>Evento</th><th class="num">Bilhetes</th><th class="num">Receita bilhetes</th><th class="num">Taxa plataforma</th><th class="num">Taxa QR+</th><th class="num">Líquido promotor</th><th class="num">Bar</th><th class="num">Saldo cartões</th><th class="num">Dívida</th><th>Dossier</th></tr></thead><tbody>
+          ${evRows.length?evRows.map(e=>`<tr><td><b>${esc(e.event_name)}</b><br><span class="mu">${dt(e.starts_at)} · ${esc(e.event_status)}</span></td><td class="num">${num(e.tickets_sold)}</td><td class="num">${mzn(e.ticket_revenue)}</td><td class="num">${mzn(e.platform_fee_total)}</td><td class="num">${mzn(e.novaera_fee_total)}</td><td class="num"><b>${mzn(e.promoter_net_total)}</b></td><td class="num">${mzn(e.pos_revenue)}</td><td class="num">${mzn(e.wallets_unspent_balance)}</td><td class="num">${mzn(e.cash_debt_open)}</td><td><a class="btn-ghost" href="/dossier.html?event_id=${e.event_id}">Abrir dossier ↗</a></td></tr>`).join(''):'<tr><td colspan="10" class="mu">Sem eventos.</td></tr>'}
+          </tbody></table></div></div>
+        <div class="grid2">
+          <div class="card"><h2>Payouts</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Evento</th><th>Beneficiário</th><th class="num">Valor</th><th>Estado</th><th>Data</th></tr></thead><tbody>
+          ${payouts.length?payouts.map(p=>`<tr><td>${esc(p.event_name)}</td><td>${esc(p.beneficiary_name)}</td><td class="num">${mzn(p.amount)}</td><td><span class="pill ${p.status==='paid'||p.status==='approved'?'ok':''}">${esc(p.status)}</span></td><td>${dt(p.created_at)}</td></tr>`).join(''):'<tr><td colspan="5" class="mu">Sem payouts.</td></tr>'}</tbody></table></div></div>
+          <div class="card"><h2>Reembolsos</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Evento</th><th>Tipo</th><th class="num">Valor</th><th>Estado</th></tr></thead><tbody>
+          ${refunds.length?refunds.map(r=>`<tr><td>${esc(r.event_name)}</td><td>${esc(r.kind)}</td><td class="num">${mzn(r.amount)}</td><td><span class="pill ${r.status==='approved'||r.status==='paid'?'ok':r.status==='rejected'?'bad':''}">${esc(r.status)}</span></td></tr>`).join(''):'<tr><td colspan="4" class="mu">Sem reembolsos.</td></tr>'}</tbody></table></div></div>
+        </div>
+        <div class="card"><h2>Saldos contabilísticos (livro-razão)</h2><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${balances.map(b=>`<div class="ln"><span>${esc(b.kind)}</span><b>${mzn(b.balance)}</b></div>`).join('')||'<span class="mu">Sem movimentos.</span>'}</div></div>`;
+      }
+    } else if(PTAB==='dossier'){
+      content=rulesCard+`<div class="card"><h2>Dossier / Relatórios completos</h2><p class="mu">Cada dossier inclui resumo financeiro completo, tipos de bilhete, encomendas, facturas, portas, bar/POS, cartões, dívidas, payouts, reembolsos, promoções e livro-razão. Podes imprimir/salvar em PDF ou exportar CSV.</p>
+      <div style="margin-top:12px">${evs.length?evs.map(e=>`<div class="box" style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:rgba(9,7,27,.35);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin:8px 0"><div><b>${esc(e.name)}</b><div class="mu">${dt(e.starts_at)} · ${esc(e.status)} · ${(e.ticket_types||[]).length} tipo(s) de bilhete</div></div><a class="btn-ghost" href="/dossier.html?event_id=${e.id}">Abrir dossier ↗</a></div>`).join(''):'<p class="mu">Sem eventos para gerar dossier.</p>'}</div></div>`;
+    } else {
+      const stLabel={draft:'Rascunho',pending_review:'Em revisão',published:'Publicado',live:'Em venda',closed:'Fechado',cancelled:'Cancelado',postponed:'Adiado'};
+      const stCls={published:'ok',live:'ok',pending_review:'warn',postponed:'warn',cancelled:'bad',closed:'bad'};
+      const totalTickets=evs.reduce((a,e)=>a+(e.ticket_types||[]).length,0);
+      const liveCount=evs.filter(e=>['published','live'].includes(e.status)).length;
+      const canCreate=!org||org.status==='approved'&&(org.plan_status==='active'||(org.plan_status==='trial'&&trialUsed<1));
+      content=planCards+rulesCard+`
+      <div class="stat-row"><div class="stat"><b>${evs.length}</b><span>Eventos criados</span></div><div class="stat"><b>${liveCount}</b><span>Publicados / em venda</span></div><div class="stat"><b>${totalTickets}</b><span>Tipos de bilhete</span></div></div>
+      <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><div><h3>Os meus eventos</h3><p class="mu" style="margin:2px 0 0">Cria eventos, adiciona tipos de bilhete e abre a loja quando estiver publicado.</p></div><button id="newbtn" class="btn-ghost">+ Novo evento</button></div></div>
+      ${evs.map(e=>`<div class="ev-card"><div class="ev-cover"></div>
+        <div class="ev-top"><div><h3>${esc(e.name)}</h3><div class="mu">${esc(e.slug)} · ${new Date(e.starts_at).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'})}${e.venue?' · '+esc(e.venue):''}</div></div><span class="pill ${stCls[e.status]||''}">${esc(stLabel[e.status]||e.status)}</span></div>
+        <div class="tt-list">${(e.ticket_types||[]).length?(e.ticket_types||[]).map(t=>`<div class="tt"><b>${esc(t.name)}</b>${mzn(t.list_price)} · ${t.quantity} un.</div>`).join(''):'<span class="mu">Ainda sem tipos de bilhete — adiciona o primeiro abaixo.</span>'}</div>
+        <div class="row" style="margin-top:12px">${['published','live'].includes(e.status)?`<a class="btn-ghost" href="/?e=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">Abrir loja pública ↗</a>`:'<span class="mu">A loja pública abre quando o evento for publicado.</span>'}<a class="btn-ghost" href="/dossier.html?event_id=${e.id}">Dossier ↗</a></div>
+        <details><summary>Adicionar tipo de bilhete</summary>
+          <div class="grid"><div><label>Nome</label><input id="ttn-${e.id}" placeholder="Normal / VIP"></div><div><label>Preço (MT)</label><input id="ttp-${e.id}" type="number" min="0" step="0.01" value="500"></div><div><label>Quantidade</label><input id="ttq-${e.id}" type="number" min="1" value="100"></div></div>
+          <button type="button" class="go" data-tt="${e.id}">Adicionar bilhete</button>
+        </details>
+      </div>`).join('')||'<div class="card"><p class="mu">Ainda não tens eventos. Propõe o primeiro abaixo.</p></div>'}
+      <div class="card" id="newevent" style="margin-top:18px"><h2>Propor novo evento</h2><p class="mu">O evento fica em revisão até aprovação da plataforma.</p>
+        ${!canCreate?`<div class="alert-done" style="background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.35);color:var(--gold)">${org&&org.status!=='approved'?'A tua organização ainda aguarda aprovação.':(org&&org.plan_status==='trial'&&trialUsed>=1?'Trial esgotado (1/1 evento). Escolhe um plano mensal acima para criares novos eventos.':'É necessária uma subscrição activa para criar eventos.')}</div>`:''}
+        <div class="grid"><div><label>Nome *</label><input id="en" placeholder="Nome do evento"></div><div><label>Local</label><input id="ev" placeholder="Venue / sala"></div>
+        <div><label>Cidade</label><input id="ec" value="Maputo"></div><div><label>Capacidade *</label><input id="ecap" type="number" min="1" value="500"></div>
+        <div><label>Início *</label><input id="est" type="datetime-local"></div><div><label>Fim</label><input id="eet" type="datetime-local"></div></div>
+        <label>Descrição</label><textarea id="ed" rows="2" placeholder="Breve descrição do evento"></textarea>
+        <label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;color:var(--ink);font-weight:500;font-size:13px"><input type="checkbox" id="edecl" style="width:auto;margin-top:2px;flex:none"><span>Declaro que sou o organizador responsável deste evento e que <b>não</b> estou a registá-lo em nome de, ou para revenda a, terceiros não cadastrados. Li e aceito os <a href="/termos.html" target="_blank" style="color:#d9d2ff">Termos e Condições</a>.</span></label>
+        <p class="err" id="emsg"></p><button class="go" id="create" ${canCreate?'':'disabled'}>Submeter evento para aprovação</button>
+      </div>
+      <footer><a href="/">Bilheteira</a> · <a href="/termos.html">Termos e Condições</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Painel de gestão</a></footer>`;
+      handlers=()=>{
+        const nb=$('#newbtn'); if(nb) nb.onclick=()=>{$('#newevent').scrollIntoView({behavior:'smooth'});$('#en').focus()};
+        const cr=$('#create'); if(cr) cr.onclick=async()=>{
+          if(!$('#edecl').checked){$('#emsg').textContent='Tens de aceitar a declaração de organizador e os Termos e Condições.';return}
+          const b={action:'create',accept_organizer_declaration:$('#edecl').checked,name:$('#en').value.trim(),venue:$('#ev').value.trim(),city:$('#ec').value.trim(),capacity:Number($('#ecap').value),starts_at:$('#est').value,ends_at:$('#eet').value||null,description:$('#ed').value.trim()};
+          try{await api('/api/events','POST',b);render()}catch(e){$('#emsg').textContent=e.message}
+        };
+        document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=async()=>{
+          const id=b.dataset.tt;
+          const body={action:'add_ticket_type',id,name:$('#ttn-'+id).value.trim(),list_price:Number($('#ttp-'+id).value),quantity:Number($('#ttq-'+id).value)};
+          if(!body.name)return alert('Indica o nome do tipo de bilhete.');
+          try{await api('/api/events','POST',body);render()}catch(e){alert(e.message)}
+        });
+      };
+    }
+    $('#v').innerHTML=`<div class="dash-head"><div><span class="eyebrow">Portal do promotor</span><h2>Olá, ${esc(U)} 👋</h2><p>Gere os teus eventos, finanças e dossiers.</p></div></div>${tabs}${content}`;
+    document.querySelectorAll('[data-ptab]').forEach(b=>b.onclick=()=>{PTAB=b.dataset.ptab;render()});
     document.querySelectorAll('[data-plan]').forEach(b=>b.onclick=async()=>{try{await api('/api/promoter','POST',{action:'select_plan',plan_code:b.dataset.plan});render()}catch(e){alert(e.message)}});
-    $('#create').onclick=async()=>{
-      if(!$('#edecl').checked){$('#emsg').textContent='Tens de aceitar a declaração de organizador e os Termos e Condições.';return}
-      const b={action:'create',accept_organizer_declaration:$('#edecl').checked,name:$('#en').value.trim(),venue:$('#ev').value.trim(),city:$('#ec').value.trim(),capacity:Number($('#ecap').value),starts_at:$('#est').value,ends_at:$('#eet').value||null,description:$('#ed').value.trim()};
-      try{await api('/api/events','POST',b);render()}catch(e){$('#emsg').textContent=e.message}
-    };
-    document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=async()=>{
-      const id=b.dataset.tt;
-      const body={action:'add_ticket_type',id,name:$('#ttn-'+id).value.trim(),list_price:Number($('#ttp-'+id).value),quantity:Number($('#ttq-'+id).value)};
-      if(!body.name)return alert('Indica o nome do tipo de bilhete.');
-      try{await api('/api/events','POST',body);render()}catch(e){alert(e.message)}
-    });
+    handlers();
   }catch(e){$('#v').innerHTML='<div class="card err" style="margin-top:30px">'+esc(e.message)+'</div>'}
 }
 render();

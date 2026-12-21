@@ -9,6 +9,7 @@ Plataforma de eventos: venda de bilhetes (PaySuite), QR, controlo de acesso, car
 - `public/admin.html` — painel QR+ / Tecnoincubadora: relatório, promotores, equipa/perfis/âmbito, promoções com simulador, payouts e reembolsos/cancelamentos.
 - `public/promotor.html` — registo público de promotor e portal do promotor (eventos, tipos de bilhete, plano/trial e regras de custos sempre visíveis).
 - `public/termos.html` — Termos e Condições da plataforma (inclui proibição de uso por terceiros não cadastrados, planos, trial de 1 evento e taxas).
+- `public/dossier.html` — dossier completo do evento (financeiro, bilhetes, encomendas, portas, bar/POS, cartões, dívidas, payouts, reembolsos, promoções e livro-razão) com impressão/PDF e exportação CSV; acessível ao admin e ao promotor do evento.
 - `public/prototipo.html` — protótipo visual com todas as secções (dados simulados).
 
 ## Base de dados (Postgres / Neon)
@@ -41,7 +42,7 @@ Executar por ordem:
 - Público: `event`, `checkout`, `order`, `webhook`, `card-public`, `ticket` (transferência/notificação), `orgs` (`register`).
 - Equipa: `staff`, `scan`, `pos`, `card`, `report` (`?format=csv`), `ticket`.
 - Gestão: `events`, `team`, `orgs`, `promo` (simulador no servidor), `payouts` (bloqueio por dívida), `refunds`.
-- Planos e promotor: `plans` (público: planos, taxas e trial), `promoter` (plano/trial/regras da sessão do promotor e escolha de plano).
+- Planos, promotor e finanças: `plans` (público: planos, taxas e trial), `promoter` (plano/trial/regras da sessão do promotor e escolha de plano), `finance` (financeiro completo por promotor/evento), `dossier` (dossier completo do evento em JSON ou `?format=csv`).
 
 ## Planos, trial e regras
 - **Trial**: 1 evento gratuito apenas; depois é obrigatória subscrição mensal (`Promotor` 1.500 MT/mês; `Promotor Pro` 3.500 MT/mês).

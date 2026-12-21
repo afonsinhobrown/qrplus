@@ -75,7 +75,7 @@ async function boot(){
 }
 function currentEvent(){return EVENTS.find(e=>e.id===EVENT_ID)}
 function shell(){
-  const tabs=[['painel','Painel'],['promotores','Promotores'],['equipa','Equipa'],['promocoes','Promoções'],['payouts','Payouts'],['reembolsos','Reembolsos']];
+  const tabs=[['painel','Painel'],['financeiro','Financeiro'],['promotores','Promotores'],['equipa','Equipa'],['promocoes','Promoções'],['payouts','Payouts'],['reembolsos','Reembolsos']];
   $('#app').innerHTML=`<header class="top"><div class="inner"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era — Painel</span></a>
     <div class="row"><a class="mu" href="/">Site</a><a class="mu" href="/promotor.html">Portal do promotor</a><span class="mu">${esc(U)}</span><button id="out" class="small">Sair</button></div></div></header>
   <div class="wrap">
@@ -92,6 +92,7 @@ async function render(){
   const v=$('#view');if(!v)return;
   try{
     if(tab==='painel')return tabPainel(v);
+    if(tab==='financeiro')return tabFinanceiro(v);
     if(tab==='promotores')return tabPromotores(v);
     if(tab==='equipa')return tabEquipa(v);
     if(tab==='promocoes')return tabPromocoes(v);
@@ -107,7 +108,7 @@ async function tabPainel(v){
   const rows=[['Bilhetes vendidos',f.tickets_sold??0],['Bilhetes de cortesia',f.complimentary_tickets??0],['Receita de bilhetes',mt(f.ticket_revenue)],['Taxas de serviço aos clientes',mt(f.customer_fees)],['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['QR+ / Nova Era (serviços de campo)',mt(f.novaera_fee_total)],['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário',mt(j.debt.open_debt)]];
   const ent=j.door.reduce((a,h)=>a+n(h.entries),0);
   v.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><div><h2>${esc(ev.name)}</h2><span class="mu">${esc(ev.slug)} · ${esc(ev.organization_name||'')} · ${fmtDate(ev.starts_at)}</span></div><span class="pill ${ev.status==='live'||ev.status==='published'?'ok':''}">${esc(ev.status)}</span></div>
-    <div class="row" style="margin-top:10px"><button id="csv" class="small">Exportar CSV</button><button id="pdf" class="small">Imprimir / PDF</button>
+    <div class="row" style="margin-top:10px"><button id="csv" class="small">Exportar CSV</button><button id="pdf" class="small">Imprimir / PDF</button><button id="dossier" class="small">Abrir dossier completo ↗</button>
     ${['published','live','closed','draft'].map(s=>`<button class="small st" data-s="${s}">${s}</button>`).join('')}</div>
     <div class="row" style="margin-top:8px"><button id="postpone" class="small">Adiar evento</button><button id="cancel" class="small danger">Cancelar evento</button></div>
     <p id="pmsg"></p></div>
@@ -115,9 +116,27 @@ async function tabPainel(v){
   <div class="box"><h3>Entradas (${ent}) · Cartões (${j.cards})</h3>${j.pos.map(p=>`<div class="ln"><span>${esc(p.pos_point)} (${p.sales_count})</span><b>${mt(p.revenue)}</b></div>`).join('')||'<span class="mu">Sem vendas.</span>'}<h3>Por hora</h3>${j.door.map(h=>`<div class="ln"><span>${new Date(h.hour).getHours()}h</span><b>${h.entries}</b></div>`).join('')||'<span class="mu">Sem leituras.</span>'}</div></div>`;
   $('#csv').onclick=async()=>{const r=await fetch('/api/report?event_id='+EVENT_ID+'&format=csv',{headers:{Authorization:'Bearer '+T}});const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='relatorio.csv';a.click();URL.revokeObjectURL(a.href)};
   $('#pdf').onclick=()=>window.print();
+  $('#dossier').onclick=()=>{location.href='/dossier.html?event_id='+EVENT_ID};
   document.querySelectorAll('.st').forEach(b=>b.onclick=async()=>{try{await api('/api/events','POST',{action:'set_status',id:EVENT_ID,status:b.dataset.s});await boot()}catch(e){msg('#pmsg',esc(e.message),'err')}});
   $('#postpone').onclick=async()=>{const reason=prompt('Motivo do adiamento:');if(reason==null)return;try{const r=await api('/api/refunds','POST',{action:'event_postpone',event_id:EVENT_ID,reason});msg('#pmsg','Evento adiado. Pedidos de reembolso criados: '+r.created,'ok');await boot()}catch(e){msg('#pmsg',esc(e.message),'err')}};
   $('#cancel').onclick=async()=>{const reason=prompt('Motivo do cancelamento:');if(reason==null)return;if(!confirm('Cancelar o evento e criar pedidos de reembolso?'))return;try{const r=await api('/api/refunds','POST',{action:'event_cancel',event_id:EVENT_ID,reason});msg('#pmsg','Evento cancelado. Pedidos de reembolso criados: '+r.created,'ok');await boot()}catch(e){msg('#pmsg',esc(e.message),'err')}};
+}
+async function tabFinanceiro(v){
+  v.innerHTML='<div class="mu">A carregar financeiro…</div>';
+  const j=await api('/api/finance');
+  const t=j.totals||{},evs=j.events||[],payouts=j.payouts||[],refunds=j.refunds||[],balances=j.balances||[];
+  v.innerHTML=`<div class="box"><h2>Financeiro global</h2><p class="mu" style="margin:0">Resumo de todos os eventos, payouts, reembolsos e saldos contabilísticos. Abre o dossier de cada evento para o relatório completo.</p></div>
+  <div class="grid">
+    <div class="box"><div class="ln"><span>Receita de bilhetes</span><b>${mt(t.ticket_revenue)}</b></div><div class="ln"><span>Total cobrado</span><b>${mt(t.total_collected)}</b></div><div class="ln"><span>Taxa Tecnoincubadora</span><b>${mt(t.platform_fee_total)}</b></div><div class="ln"><span>Taxa QR+ / Nova Era</span><b>${mt(t.novaera_fee_total)}</b></div><div class="ln"><span>Líquido promotores</span><b>${mt(t.promoter_net_total)}</b></div></div>
+    <div class="box"><div class="ln"><span>Consumo em bares</span><b>${mt(t.pos_revenue)}</b></div><div class="ln"><span>Bilhetes vendidos</span><b>${Number(t.tickets_sold||0).toLocaleString('pt-PT')}</b></div><div class="ln"><span>Saldo por devolver (cartões)</span><b>${mt(t.wallets_unspent_balance)}</b></div><div class="ln"><span>Dívida em numerário em aberto</span><b>${mt(t.cash_debt_open)}</b></div><div class="ln"><span>Eventos</span><b>${evs.length}</b></div></div>
+  </div>
+  <div class="box"><h3>Financeiro por evento</h3><div style="overflow:auto"><table><thead><tr><th>Evento</th><th>Promotor</th><th>Bilhetes</th><th>Receita</th><th>Taxa plataforma</th><th>Taxa QR+</th><th>Líquido promotor</th><th>Bar</th><th>Saldo cartões</th><th>Dívida</th><th>Dossier</th></tr></thead><tbody>
+  ${evs.length?evs.map(e=>`<tr><td><b>${esc(e.event_name)}</b><br><span class="mu">${fmtDate(e.starts_at)} · ${esc(e.event_status)}</span></td><td>${esc(e.promoter_name)}</td><td>${e.tickets_sold}</td><td>${mt(e.ticket_revenue)}</td><td>${mt(e.platform_fee_total)}</td><td>${mt(e.novaera_fee_total)}</td><td><b>${mt(e.promoter_net_total)}</b></td><td>${mt(e.pos_revenue)}</td><td>${mt(e.wallets_unspent_balance)}</td><td>${mt(e.cash_debt_open)}</td><td><button class="small" onclick="location.href='/dossier.html?event_id=${e.event_id}'">Dossier ↗</button></td></tr>`).join(''):'<tr><td colspan="11" class="mu">Sem eventos.</td></tr>'}</tbody></table></div></div>
+  <div class="grid">
+    <div class="box"><h3>Payouts (${payouts.length})</h3><table><thead><tr><th>Evento</th><th>Beneficiário</th><th>Valor</th><th>Estado</th></tr></thead><tbody>${payouts.length?payouts.map(p=>`<tr><td>${esc(p.event_name)}</td><td>${esc(p.beneficiary_name)}</td><td>${mt(p.amount)}</td><td><span class="pill ${p.status==='paid'||p.status==='approved'?'ok':p.status==='failed'?'bad':''}">${esc(p.status)}</span></td></tr>`).join(''):'<tr><td colspan="4" class="mu">Sem payouts.</td></tr>'}</tbody></table></div>
+    <div class="box"><h3>Reembolsos (${refunds.length})</h3><table><thead><tr><th>Evento</th><th>Tipo</th><th>Valor</th><th>Estado</th></tr></thead><tbody>${refunds.length?refunds.map(r=>`<tr><td>${esc(r.event_name)}</td><td>${esc(r.kind)}</td><td>${mt(r.amount)}</td><td><span class="pill ${r.status==='approved'||r.status==='paid'?'ok':r.status==='rejected'?'bad':''}">${esc(r.status)}</span></td></tr>`).join(''):'<tr><td colspan="4" class="mu">Sem reembolsos.</td></tr>'}</tbody></table></div>
+  </div>
+  <div class="box"><h3>Saldos contabilísticos (livro-razão)</h3>${balances.map(b=>`<div class="ln"><span>${esc(b.kind)}</span><b>${mt(b.balance)}</b></div>`).join('')||'<span class="mu">Sem movimentos.</span>'}</div>`;
 }
 async function tabPromotores(v){
   v.innerHTML='<div class="mu">A carregar…</div>';
