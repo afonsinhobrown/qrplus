@@ -8,7 +8,7 @@
 :root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mu:#A7A2D1;--line:#322C6B;--gold:#FFB627;--ok:#3BD6A8;--okbg:#0F3B30;--bad:#FF7BA6;--badbg:#4A1531;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 calc(76px + env(safe-area-inset-bottom,0))}
 .w{max-width:560px;margin:0 auto;padding:14px}h1,h2{margin:0 0 10px}h2{font-size:22px;margin-top:18px}.mu{color:var(--mu);font-size:14px}
-input{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;font:inherit;margin:6px 0}
+input,select{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;font:inherit;margin:6px 0}
 button{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px;font:600 15px system-ui;cursor:pointer}
 .go{background:var(--gold);color:#2A1D00;border:0;width:100%;font-size:17px;margin-top:8px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0))}nav button{flex:1;border:0;background:none;color:var(--mu)}nav button.on{color:var(--ink);background:var(--line)}
@@ -24,7 +24,7 @@ video{width:100%;border-radius:14px;background:#000;max-height:240px}.ln{display
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
-let T=sessionStorage.getItem('t'),U=sessionStorage.getItem('u')||'',EV=null,tab='door',CAT=[],cart={},card='',stream=null,lastScan={c:'',t:0},cnt={ok:0,no:0};
+let T=sessionStorage.getItem('t'),U=sessionStorage.getItem('u')||'',EV=null,EVENTS=[],tab='door',CAT=[],cart={},card='',stream=null,lastScan={c:'',t:0},cnt={ok:0,no:0};
 const SQ='qrplus_scan_q',PQ='qrplus_pos_q';
 const readQ=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
 const writeQ=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
@@ -38,11 +38,24 @@ async function call(path,method,body){
 }
 function logout(){sessionStorage.clear();T=null;stop();login()}
 function login(msg){
-  $('#app').innerHTML=`<h1>QR+ Nova Era — Equipa</h1><p class="mu">Entra com o teu telemóvel e PIN.</p><input id="ph" type="tel" placeholder="+258 84 000 0000" autocomplete="username"><input id="pn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar</button>`;
+  $('#app').innerHTML=`<h1>QR+ Nova Era — Equipa</h1><p class="mu">Entra com o teu telemóvel e PIN.</p><input id="ph" type="tel" placeholder="+258 84 000 0000" autocomplete="username"><input id="pn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar</button>
+  <p class="mu" style="text-align:center;margin-top:18px"><a href="/" style="color:inherit">← Site</a> · <a href="/promotor.html" style="color:inherit">Área do promotor</a> · <a href="/admin.html" style="color:inherit">Painel</a></p>`;
   $('#lg').onclick=async()=>{try{const j=await call('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);start()}catch(e){login(e.message)}};
 }
+async function loadEventData(){
+  if(!EV){CAT=[];return}
+  try{const c=await call('/api/pos?event_id='+EV.id);CAT=c.items.filter(i=>i.product_id)}catch(e){CAT=[]}
+}
 async function start(){
-  try{EV=(await call('/api/event?slug=noite-nova-era')).event;const c=await call('/api/pos?event_id='+EV.id);CAT=c.items.filter(i=>i.product_id)}catch(e){return login(e.message)}
+  try{const j=await call('/api/events');EVENTS=j.events||[]}catch(e){return login(e.message)}
+  if(!EVENTS.length){
+    $('#app').innerHTML=`<h1>QR+ Nova Era — Equipa</h1><div class="box"><p>Nenhum evento disponível para a tua conta.</p><p class="mu">Pede a um administrador para criar/atribuir um evento.</p><button class="go" id="out">Sair</button></div>`;
+    $('#out').onclick=logout;return;
+  }
+  const saved=localStorage.getItem('qrplus_ev');
+  EV=EVENTS.find(e=>e.id===saved)||EVENTS.find(e=>e.status==='live')||EVENTS.find(e=>e.status==='published')||EVENTS[0];
+  localStorage.setItem('qrplus_ev',EV.id);
+  await loadEventData();
   show('door');
   if(navigator.onLine) flushQueues();
 }
@@ -64,8 +77,12 @@ async function flushQueues(){
   if($('#pq'))$('#pq').textContent=pendingTxt();
 }
 function shell(inner){
-  $('#app').innerHTML=`<div class="ln"><div><b>${esc(EV.name)}</b><div class="mu">${esc(U)}</div></div><button id="out">Sair</button></div>${inner}<nav><button data-t="door" class="${tab==='door'?'on':''}">Porta</button><button data-t="cash" class="${tab==='cash'?'on':''}">Caixa e bar</button><button data-t="rep" class="${tab==='rep'?'on':''}">Relatório</button></nav>`;
+  const opts=EVENTS.map(e=>`<option value="${e.id}" ${EV&&e.id===EV.id?'selected':''}>${esc(e.name)} — ${esc(e.status)}</option>`).join('');
+  $('#app').innerHTML=`<div class="ln"><div><b>${esc(EV?EV.name:'Sem evento')}</b><div class="mu">${esc(U)}</div></div><button id="out">Sair</button></div>
+  ${EVENTS.length>1?`<select id="evswitch" aria-label="Escolher evento">${opts}</select>`:''}
+  ${inner}<nav><button data-t="door" class="${tab==='door'?'on':''}">Porta</button><button data-t="cash" class="${tab==='cash'?'on':''}">Caixa e bar</button><button data-t="rep" class="${tab==='rep'?'on':''}">Relatório</button></nav>`;
   $('#out').onclick=logout;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+  const sw=$('#evswitch'); if(sw) sw.onchange=async()=>{const e=EVENTS.find(x=>x.id===sw.value);if(!e)return;EV=e;localStorage.setItem('qrplus_ev',EV.id);cart={};await loadEventData();show(tab)};
 }
 function show(t){stop();tab=t;({door,cash,rep})[t]()}
 function stop(){if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}}
@@ -112,12 +129,12 @@ function cash(){
 }
 
 async function rep(){
-  shell('<h2>Relatório do evento</h2><p class="mu">A carregar…</p>');
+  shell('<h2>Relatório do evento</h2><p class="mu" id="repload">A carregar…</p>');
   try{const j=await call('/api/report?event_id='+EV.id),f=j.financial||{},n=Number;
     const rows=[['Bilhetes vendidos',f.tickets_sold],['Receita de bilhetes',mt(f.ticket_revenue)],['Taxas de serviço aos clientes',mt(f.customer_fees)],['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['QR+ / Nova Era (serviços de campo)',mt(f.novaera_fee_total)],['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário',mt(j.debt.open_debt)]];
     const ent=j.door.reduce((a,h)=>a+n(h.entries),0),mx=Math.max(1,...j.door.map(h=>n(h.entries)));
     $('#app').querySelector('h2').outerHTML='<h2>Relatório do evento</h2>';
-    $('#app').querySelector('.mu').outerHTML=`<div class="box">${rows.map(r=>`<div class="ln"><span>${r[0]}</span><b>${r[1]==null?0:r[1]}</b></div>`).join('')}<div class="ln"><span>Payout</span><b class="${n(j.debt.open_debt)>0?'err':''}">${n(j.debt.open_debt)>0?'Bloqueado por dívida':'Livre'}</b></div></div>
+    $('#repload').outerHTML=`<div class="box">${rows.map(r=>`<div class="ln"><span>${r[0]}</span><b>${r[1]==null?0:r[1]}</b></div>`).join('')}<div class="ln"><span>Payout</span><b class="${n(j.debt.open_debt)>0?'err':''}">${n(j.debt.open_debt)>0?'Bloqueado por dívida':'Livre'}</b></div></div>
     <div class="row"><button id="csv">Exportar CSV (Excel)</button><button id="pdf">Imprimir / PDF</button></div>
     <h2>Entradas (${ent}) · Cartões emitidos (${j.cards})</h2><div class="box"><div class="bars">${j.door.map(h=>`<div><i style="height:${n(h.entries)/mx*80}px"></i>${new Date(h.hour).getHours()}h<br>${h.entries}</div>`).join('')||'<span class="mu">Sem leituras ainda.</span>'}</div></div><h2>Vendas por ponto</h2><div class="box">${j.pos.map(p=>`<div class="ln"><span>${esc(p.pos_point)} (${p.sales_count})</span><b>${mt(p.revenue)}</b></div>`).join('')||'<span class="mu">Sem vendas ainda.</span>'}</div><button class="go" onclick="rep()">Actualizar</button>`;
     $('#csv').onclick=async()=>{try{const r=await fetch('/api/report?event_id='+EV.id+'&format=csv',{headers:{Authorization:'Bearer '+T}});if(!r.ok)throw new Error('Erro');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='relatorio.csv';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};

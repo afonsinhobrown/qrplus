@@ -31,7 +31,6 @@ a{color:inherit}
   <p class="mu">Consulta o saldo e os movimentos do teu cartão de consumo.</p>
   <div class="box">
     <label>Número do cartão<input id="num" placeholder="Ex.: NE-0001" autocapitalize="characters"></label>
-    <label>Evento (slug)<input id="slug" value="noite-nova-era"></label>
     <button class="cta" id="go">Consultar saldo</button>
     <p class="err" id="msg"></p>
   </div>
@@ -41,15 +40,15 @@ a{color:inherit}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
-const Q=new URLSearchParams(location.search); if(Q.get('number')) $('#num').value=Q.get('number'); if(Q.get('slug')) $('#slug').value=Q.get('slug');
+const Q=new URLSearchParams(location.search); if(Q.get('number')) $('#num').value=Q.get('number');
 const statusLabel=s=>({active:'Activo',blocked:'Bloqueado',refunded:'Reembolsado',inactive:'Inactivo',expired:'Expirado'}[s]||s);
 const kindLabel=k=>({card_topup_cash:'Recarga em numerário',pos_sale:'Consumo',adjustment:'Ajuste/transferência',refund:'Reembolso',debit:'Débito'}[k]||k);
 async function go(){
-  const number=$('#num').value.trim(),slug=$('#slug').value.trim()||'noite-nova-era';
+  const number=$('#num').value.trim();
   $('#msg').textContent='';$('#out').innerHTML='';
   if(!number){$('#msg').textContent='Indica o número do cartão.';return}
   try{
-    const r=await fetch('/api/card-public?number='+encodeURIComponent(number)+'&slug='+encodeURIComponent(slug));
+    const r=await fetch('/api/card-public?number='+encodeURIComponent(number));
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||'Cartão não encontrado');
     const c=j.card;

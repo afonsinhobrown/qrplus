@@ -2,7 +2,19 @@ import { q, json } from './_db.js';
 
 export default async function handler(req, res) {
   try {
-    const slug = String(req.query.slug || '');
+    const slug = String(req.query.slug || '').trim();
+    if (!slug) {
+      const events = await q(
+        `SELECT e.id, e.name, e.slug, e.description, e.venue, e.city, e.starts_at, e.ends_at, e.status,
+                o.name AS promoter_name,
+                COALESCE((SELECT min(tt.list_price) FROM ticket_types tt
+                          WHERE tt.event_id = e.id AND tt.status = 'active' AND NOT tt.is_complimentary), 0)::float8 AS min_price
+         FROM events e JOIN organizations o ON o.id = e.organization_id
+         WHERE e.status IN ('published','live')
+         ORDER BY e.starts_at ASC`
+      );
+      return json(res, 200, { events });
+    }
     const ev = await q(
       `SELECT id, name, slug, description, venue, city, starts_at, ends_at, status FROM events WHERE slug = $1 AND status IN ('published','live')`,
       [slug]

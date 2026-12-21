@@ -9,19 +9,35 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F2FB;--sf:#fff;--ink:#17133F;--mute:#5E5A80;--line:#DAD6EE;--gold:#FFB627;--on-gold:#2A1D00;--ok:#0B7D61;--okbg:#D8F3EA;--bad:#B3174F;--badbg:#FBDCE8}
+:root{--bg:#F4F2FB;--sf:#fff;--ink:#17133F;--mute:#5E5A80;--line:#DAD6EE;--gold:#FFB627;--on-gold:#2A1D00;--ok:#0B7D61;--okbg:#D8F3EA;--bad:#B3174F;--badbg:#FBDCE8;--brand:#2B1F8F}
 @media(prefers-color-scheme:dark){:root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mute:#A7A2D1;--line:#322C6B;--ok:#3BD6A8;--okbg:#0F3B30;--bad:#FF7BA6;--badbg:#4A1531}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0;line-height:1.05}
 h2{font-size:26px;margin:26px 0 10px}h3{font-size:19px}
-.wrap{max-width:640px;margin:0 auto;padding:16px}.mu{color:var(--mute);font-size:14px}
-.brand{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:700;font-size:15px;letter-spacing:.2px}
-.brand .logo{display:inline-grid;place-items:center;background:#2B1F8F;color:#fff;border-radius:8px;padding:4px 8px;font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800}
-.hero{background:#2B1F8F;color:#fff;border-radius:24px;padding:26px 22px}
+a{color:inherit}
+.wrap{max-width:680px;margin:0 auto;padding:16px}.mu{color:var(--mute);font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.2px;text-decoration:none}
+.brand .logo{display:inline-grid;place-items:center;background:var(--brand);color:#fff;border-radius:8px;padding:4px 8px;font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{text-decoration:none;font-weight:600;font-size:14px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:var(--sf)}
+.nav a.cta-nav{background:var(--gold);color:var(--on-gold);border-color:transparent}
+.hero{background:var(--brand);color:#fff;border-radius:24px;padding:26px 22px}
 .hero .kicker{opacity:.85;margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.hero h1{font-size:clamp(38px,11vw,64px);font-weight:800;margin:8px 0 10px}
+.hero h1{font-size:clamp(34px,9vw,56px);font-weight:800;margin:8px 0 10px}
 .hero p{margin:4px 0}
+.evcard{display:block;text-decoration:none;background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;transition:transform .12s ease}
+.evcard:hover{transform:translateY(-1px)}
+.evcard .row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.evcard h3{font-size:21px;margin:0 0 4px}
+.evcard .meta{margin:6px 0 10px}
+.evcard .go{display:inline-block;background:var(--gold);color:var(--on-gold);font-weight:700;font-size:14px;border-radius:9px;padding:8px 12px;text-decoration:none}
+.promo-cta{background:var(--sf);border:1px dashed var(--line);border-radius:18px;padding:18px;margin:22px 0}
+.promo-cta .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.promo-cta a{display:inline-block;text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.promo-cta a.primary{background:var(--brand);color:#fff;border-color:transparent}
+.back{display:inline-block;font-size:14px;font-weight:600;text-decoration:none;color:var(--mute);margin-bottom:10px}
 .tp{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .pr{font-weight:700;text-align:right}
 .st{display:flex;align-items:center;gap:10px}.st output{min-width:20px;text-align:center;font-weight:700}
@@ -31,7 +47,7 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px;margin:10px 0}
 input{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
 .cta{width:100%;background:var(--gold);color:var(--on-gold);border:0;border-radius:12px;padding:15px;font:700 17px Figtree,sans-serif;margin-top:14px;cursor:pointer}
 .cta:disabled{opacity:.6}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .err{color:var(--bad);font-weight:600}
 .ln{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
@@ -61,21 +77,44 @@ const P=new URLSearchParams(location.search);
 const api=(u,o)=>fetch(u,o).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erro de ligação. Tenta novamente.');return j});
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}};
 const when=d=>new Date(d).toLocaleString('pt-PT',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Maputo'});
+const shortDate=d=>new Date(d).toLocaleDateString('pt-PT',{day:'2-digit',month:'short',year:'numeric',timeZone:'Africa/Maputo'});
 const app=h=>{$('#app').innerHTML=h};
-const brand=()=>'<div class="brand"><span class="logo">QR+</span><span>Nova Era</span></div>';
+const header=()=>`<div class="top"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a>
+  <nav class="nav"><a href="/">Eventos</a><a href="/card.html">Cartão</a><a class="cta-nav" href="/promotor.html">Promotores</a><a href="/staff.html">Equipa</a></nav></div>`;
+const footer=()=>`<footer><a href="/promotor.html">Área do promotor</a> · <a href="/staff.html">App da equipa</a> · <a href="/admin.html">Gestão</a> · <a href="/card.html">Saldo do cartão</a> · <a href="/prototipo.html">Protótipo</a></footer>`;
 let EV=null,TT=[],Q={},F={};
 
-async function shop(){
-  try{const j=await api('/api/event?slug='+encodeURIComponent(P.get('e')||'noite-nova-era'));EV=j.event;TT=j.ticket_types;}
-  catch(e){return app(brand()+'<div class="box err">'+esc(e.message)+'</div>')}
+async function home(){
+  app(header()+'<p class="mu">A carregar eventos…</p>');
+  try{
+    const j=await api('/api/event');const events=j.events||[];
+    app(`${header()}
+    <div class="hero"><p class="kicker">Plataforma de eventos</p><h1>QR+ Nova Era</h1><p>Bilhetes com QR, cartões recarregáveis e bares sem numerário.</p></div>
+    <h2>Próximos eventos</h2>
+    ${events.length?events.map(e=>`<a class="evcard" href="/?e=${encodeURIComponent(e.slug)}">
+      <div class="row"><div><h3>${esc(e.name)}</h3><span class="mu">${esc(e.promoter_name||'')}</span></div><span class="pill">${shortDate(e.starts_at)}</span></div>
+      <div class="meta mu">${esc(when(e.starts_at))}${e.venue?' · '+esc(e.venue):''}${e.city?', '+esc(e.city):''}</div>
+      <div class="row" style="align-items:center"><span class="mu">${e.min_price>0?'Bilhetes desde <b>'+mt(e.min_price)+'</b>':'Bilhetes disponíveis'}</span><span class="go">Comprar bilhetes →</span></div>
+    </a>`).join(''):'<div class="box"><p>Ainda não há eventos publicados.</p></div>'}
+    <div class="promo-cta"><h3>És promotor de eventos?</h3><p class="mu">Cria e gere os teus eventos, tipos de bilhete, promoções, vendas e payouts num só lugar.</p>
+      <div class="btns"><a class="primary" href="/promotor.html">Área do promotor</a><a href="/promotor.html#registo">Registar promotor</a><a href="/staff.html">App da equipa</a></div></div>
+    ${footer()}`);
+  }catch(e){app(header()+'<div class="box err">'+esc(e.message)+'</div>'+footer())}
+}
+
+async function shop(slug){
+  app(header()+'<p class="mu">A carregar evento…</p>');
+  try{const j=await api('/api/event?slug='+encodeURIComponent(slug));EV=j.event;TT=j.ticket_types;}
+  catch(e){return app(header()+'<div class="box err">'+esc(e.message)+' <a href="/">Ver todos os eventos</a></div>'+footer())}
   TT.forEach(t=>Q[t.id]=0);draw();
 }
 function draw(){
   const n=Object.values(Q).reduce((a,c)=>a+c,0),sub=TT.reduce((a,t)=>a+t.list_price*Q[t.id],0);
-  app(`${brand()}
+  app(`${header()}
+  <a class="back" href="/">← Todos os eventos</a>
   <div class="hero"><p class="kicker">QR+ Nova Era</p><p>${esc(when(EV.starts_at))}</p><h1>${esc(EV.name)}</h1><p>${esc(EV.venue||'')}${EV.city?', '+esc(EV.city):''}</p></div>
   <h2>Escolhe o bilhete</h2>
-  ${TT.map(t=>`<div class="tp"><div><h3>${esc(t.name)}</h3><p class="mu">${t.available>0?t.available+' disponíveis':'Esgotado'}</p></div><div class="pr">${mt(t.list_price)}</div><div class="st"><button aria-label="Menos ${esc(t.name)}" data-q="${t.id}" data-d="-1" ${Q[t.id]<1?'disabled':''}>−</button><output>${Q[t.id]}</output><button aria-label="Mais ${esc(t.name)}" data-q="${t.id}" data-d="1" ${(Q[t.id]>=t.max_per_order||Q[t.id]>=t.available)?'disabled':''}>+</button></div></div>`).join('')}
+  ${TT.length?TT.map(t=>`<div class="tp"><div><h3>${esc(t.name)}</h3><p class="mu">${t.available>0?t.available+' disponíveis':'Esgotado'}</p></div><div class="pr">${mt(t.list_price)}</div><div class="st"><button aria-label="Menos ${esc(t.name)}" data-q="${t.id}" data-d="-1" ${Q[t.id]<1?'disabled':''}>−</button><output>${Q[t.id]}</output><button aria-label="Mais ${esc(t.name)}" data-q="${t.id}" data-d="1" ${(Q[t.id]>=t.max_per_order||Q[t.id]>=t.available)?'disabled':''}>+</button></div></div>`).join(''):'<div class="box">Os bilhetes para este evento ainda não estão disponíveis.</div>'}
   <div class="box"><label>E-mail<input id="em" type="email" autocomplete="email" placeholder="onde recebes o bilhete"></label>
   <label>Telemóvel<input id="ph" type="tel" autocomplete="tel" placeholder="84 123 4567"></label>
   <label>Nome para factura (opcional)<input id="nm" autocomplete="name" placeholder="Nome completo"></label>
@@ -84,7 +123,7 @@ function draw(){
   <div class="box"><div class="ln"><span>Bilhetes (${n})</span><b>${mt(sub)}</b></div><p class="mu">A taxa de serviço e o desconto são calculados no pagamento.</p></div>
   <p class="err" id="msg" role="alert"></p>
   <button class="cta" id="pay" ${n?'':'disabled'}>Pagar com M-Pesa, e-Mola ou cartão</button>
-  <footer><a href="/card.html">Consultar saldo do cartão</a> · <a href="/prototipo.html">Protótipo</a></footer>`);
+  ${footer()}`);
 }
 const keep=()=>{F={em:$('#em')?.value,ph:$('#ph')?.value,nm:$('#nm')?.value,nu:$('#nu')?.value,pc:$('#pc')?.value}};
 const restore=()=>{if($('#em')){$('#em').value=F.em||'';$('#ph').value=F.ph||'';$('#nm').value=F.nm||'';$('#nu').value=F.nu||'';$('#pc').value=F.pc||''}};
@@ -110,7 +149,7 @@ function tickets(j){
   const wa='https://wa.me/?text='+encodeURIComponent(text);
   const mail='mailto:?subject='+encodeURIComponent('Bilhetes '+o.event_name)+'&body='+encodeURIComponent(text);
   const sms='sms:?&body='+encodeURIComponent(text);
-  app(`${brand()}
+  app(`${header()}
   <div class="hero"><p class="kicker">Pagamento confirmado</p><h1>Os teus bilhetes</h1><p>${esc(o.event_name)}</p></div>
   <p class="mu" style="margin-top:12px">Guarda esta página nos favoritos. Mostra o QR na entrada.</p>
   ${t.map(k=>`<div class="ticket"><div class="main"><p class="mu" style="color:#5E5A80">${esc(o.event_name)}</p><h3>${esc(k.type)}</h3><p class="code">${esc(k.code)}</p><span class="pill ${k.status==='used'?'used':''}">${k.status==='used'?'Usado':'Válido'}</span><div class="share"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a href="${mail}">E-mail</a><a href="${sms}">SMS</a></div></div><div class="stub">${qr(k.code)}</div></div>`).join('')}
@@ -122,20 +161,20 @@ function tickets(j){
     ${o.vat_included!=null?`<p class="mu">IVA incluído (${esc(o.vat_pct)}%): ${mt(o.vat_included)}</p>`:''}
     ${o.invoice_nuit?`<p class="mu">NUIT: ${esc(o.invoice_nuit)}</p>`:''}
   </div>
-  <footer><a href="/card.html">Consultar saldo do cartão</a></footer>`);
+  <a class="back" href="/">← Ver outros eventos</a>${footer()}`);
 }
 function poll(id){
-  app(brand()+'<div class="hero"><h1>A confirmar o pagamento…</h1><p>Isto demora poucos segundos. Não feches esta página.</p></div>');
+  app(header()+'<div class="hero"><h1>A confirmar o pagamento…</h1><p>Isto demora poucos segundos. Não feches esta página.</p></div>');
   const go=async i=>{
     try{const j=await api('/api/order?id='+encodeURIComponent(id));
       if(j.order.status==='paid')return tickets(j);
-      if(j.order.status==='failed')return app(brand()+'<div class="box err">O pagamento não foi concluído. Nenhum valor foi cobrado pelos bilhetes. <a href="/">Tentar de novo</a></div>');
+      if(j.order.status==='failed')return app(header()+'<div class="box err">O pagamento não foi concluído. Nenhum valor foi cobrado pelos bilhetes. <a href="/">Tentar de novo</a></div>');
     }catch(e){}
     if(i<60)setTimeout(()=>go(i+1),4000);
-    else app(brand()+'<div class="box">Ainda não recebemos a confirmação. Se pagaste, volta a esta página dentro de alguns minutos.</div>');
+    else app(header()+'<div class="box">Ainda não recebemos a confirmação. Se pagaste, volta a esta página dentro de alguns minutos.</div>');
   };go(0);
 }
-P.get('order')?poll(P.get('order')):shop();
+if(P.get('order'))poll(P.get('order'));else if(P.get('e'))shop(P.get('e'));else home();
 </script>
 </body>
 </html>

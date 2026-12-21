@@ -4,13 +4,13 @@ import { q, json } from './_db.js';
 export default async function handler(req, res) {
   try {
     const number = String(req.query.number || '').trim();
-    const slug = String(req.query.slug || 'noite-nova-era').trim();
+    const slug = String(req.query.slug || '').trim();
     if (!number || number.length > 60) return json(res, 400, { error: 'Pedido invalido' });
     const r = await q(
       `SELECT c.id, c.card_number, c.status, c.event_id, e.name AS event_name, e.starts_at, e.venue,
               wallet_balance(c.id)::float8 AS balance
        FROM cards c JOIN events e ON e.id = c.event_id
-       WHERE c.card_number = $1 AND e.slug = $2`,
+       WHERE c.card_number = $1 AND ($2::text = '' OR e.slug = $2)`,
       [number, slug]
     );
     if (!r.length) return json(res, 404, { error: 'card_not_found', code: 'card_not_found' });

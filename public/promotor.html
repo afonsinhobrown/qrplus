@@ -58,11 +58,23 @@ function render(){
 }
 async function portal(){
   $('#app').innerHTML=`<div class="brand"><span class="logo">QR+</span><span>Nova Era — Portal do Promotor</span></div>
-  <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="mu">${esc(U)}</span><button id="out">Sair</button></div><div id="v" class="mu">A carregar…</div>`;
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="mu">${esc(U)} · <a href="/">Ver site</a></span><button id="out">Sair</button></div><div id="v" class="mu">A carregar…</div>`;
   $('#out').onclick=logout;
   try{
     const j=await api('/api/events');const evs=j.events||[];
-    $('#v').innerHTML=`<div class="box"><h2>Os meus eventos</h2>${evs.map(e=>`<div class="ln"><span><b>${esc(e.name)}</b><br><span class="mu">${esc(e.slug)} · ${new Date(e.starts_at).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'})} · ${(e.ticket_types||[]).length} tipo(s) de bilhete</span></span><span class="pill">${esc(e.status)}</span></div>`).join('')||'<p class="mu">Ainda não tens eventos.</p>'}</div>
+    const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
+    const stLabel={draft:'Rascunho',pending_review:'Em revisão',published:'Publicado',live:'Em venda',closed:'Fechado',cancelled:'Cancelado',postponed:'Adiado'};
+    $('#v').innerHTML=`<div class="box"><h2>Os meus eventos</h2><p class="mu">Cria eventos, define os tipos de bilhete e acompanha o estado de aprovação.</p>
+    ${evs.map(e=>`<div class="box" style="margin:10px 0">
+      <div class="row" style="justify-content:space-between"><b>${esc(e.name)}</b><span class="pill">${esc(stLabel[e.status]||e.status)}</span></div>
+      <div class="mu">${esc(e.slug)} · ${new Date(e.starts_at).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'})}${e.venue?' · '+esc(e.venue):''}</div>
+      <div class="mu" style="margin-top:6px"><b>Bilhetes:</b> ${(e.ticket_types||[]).length?(e.ticket_types||[]).map(t=>`${esc(t.name)} ${mt(t.list_price)} (${t.quantity})`).join(' · '):'nenhum tipo de bilhete ainda'}</div>
+      <div class="row" style="margin-top:8px">${['published','live'].includes(e.status)?`<a href="/?e=${encodeURIComponent(e.slug)}" target="_blank" rel="noopener"><button type="button">Abrir loja pública</button></a>`:''}</div>
+      <details style="margin-top:8px"><summary class="mu">+ Adicionar tipo de bilhete</summary>
+        <div class="grid"><div><label>Nome</label><input id="ttn-${e.id}" placeholder="Normal / VIP"></div><div><label>Preço (MT)</label><input id="ttp-${e.id}" type="number" min="0" step="0.01" value="500"></div><div><label>Quantidade</label><input id="ttq-${e.id}" type="number" min="1" value="100"></div></div>
+        <button type="button" class="go" data-tt="${e.id}">Adicionar bilhete</button>
+      </details>
+    </div>`).join('')||'<p class="mu">Ainda não tens eventos. Propõe o primeiro abaixo.</p>'}</div>
     <div class="box"><h2>Propor novo evento</h2><p class="mu">O evento fica em revisão até aprovação da plataforma.</p>
     <div class="grid"><div><label>Nome *</label><input id="en"></div><div><label>Local</label><input id="ev"></div>
     <div><label>Cidade</label><input id="ec" value="Maputo"></div><div><label>Capacidade *</label><input id="ecap" type="number" min="1" value="500"></div>
@@ -73,6 +85,12 @@ async function portal(){
       const b={action:'create',name:$('#en').value.trim(),venue:$('#ev').value.trim(),city:$('#ec').value.trim(),capacity:Number($('#ecap').value),starts_at:$('#est').value,ends_at:$('#eet').value||null,description:$('#ed').value.trim()};
       try{await api('/api/events','POST',b);render()}catch(e){$('#emsg').textContent=e.message}
     };
+    document.querySelectorAll('[data-tt]').forEach(b=>b.onclick=async()=>{
+      const id=b.dataset.tt;
+      const body={action:'add_ticket_type',id,name:$('#ttn-'+id).value.trim(),list_price:Number($('#ttp-'+id).value),quantity:Number($('#ttq-'+id).value)};
+      if(!body.name)return alert('Indica o nome do tipo de bilhete.');
+      try{await api('/api/events','POST',body);render()}catch(e){alert(e.message)}
+    });
   }catch(e){$('#v').innerHTML='<div class="box err">'+esc(e.message)+'</div>'}
 }
 render();
