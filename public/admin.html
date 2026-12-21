@@ -59,8 +59,9 @@ function login(msg){
   $('#app').innerHTML=`<div class="login-wrap"><div class="login-card">
   <div class="brand" style="justify-content:center;margin-bottom:16px"><span class="logo">QR+</span><span>Nova Era — Painel</span></div>
   <div class="box"><h2>Entrar no painel</h2><p class="mu">Telemóvel e PIN da equipa (administração, supervisão ou promotor).</p>
-  <label>Telemóvel</label><input id="ph" type="tel" placeholder="+258 84 000 0000">
-  <label>PIN</label><input id="pn" type="password" inputmode="numeric" placeholder="••••••">
+  <label>Telemóvel</label><input id="ph" type="tel" value="+258840000001" placeholder="+258840000001">
+  <label>PIN</label><input id="pn" type="password" value="739204" inputmode="numeric" placeholder="739204">
+  <p class="mu" style="margin:4px 0 0">Demo pré-preenchida: +258840000001 · PIN 739204</p>
   <p class="err">${esc(msg||'')}</p><button class="go" id="lg" style="width:100%;margin-top:12px">Entrar</button></div>
   <p class="mu" style="text-align:center">Sem conta de promotor? <a href="/promotor.html">Registar promotor</a> · <a href="/staff.html">App da equipa</a> · <a href="/">Site</a></p></div></div>`;
   $('#lg').onclick=async()=>{try{const j=await api('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);boot()}catch(e){login(e.message)}};

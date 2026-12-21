@@ -54,7 +54,7 @@ async function call(path,method,body){
 function logout(){sessionStorage.clear();T=null;stop();login()}
 function login(msg){
   $('#app').innerHTML=`<div style="text-align:center;margin:26px 0 18px"><div style="display:inline-grid;place-items:center;background:var(--grad);color:#fff;border-radius:14px;padding:8px 13px;font:800 22px 'Bricolage Grotesque',Georgia,serif;box-shadow:0 10px 30px rgba(139,92,246,.4)">QR+</div><h1 style="margin-top:14px">Nova Era · Equipa</h1><p class="mu">Entra com o teu telemóvel e PIN.</p></div>
-  <div class="box"><input id="ph" type="tel" placeholder="+258 84 000 0000" autocomplete="username"><input id="pn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar na app</button></div>
+  <div class="box"><input id="ph" type="tel" value="+258840000000" placeholder="+258840000000" autocomplete="username"><input id="pn" type="password" value="482915" inputmode="numeric" placeholder="482915" autocomplete="current-password"><p class="mu" style="margin:4px 0 0">Demo pré-preenchida: +258840000000 · PIN 482915</p><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar na app</button></div>
   <p class="mu" style="text-align:center;margin-top:18px"><a href="/" style="color:inherit">← Site</a> · <a href="/promotor.html" style="color:inherit">Área do promotor</a> · <a href="/admin.html" style="color:inherit">Painel</a></p>`;
   $('#lg').onclick=async()=>{try{const j=await call('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);start()}catch(e){login(e.message)}};
 }
