@@ -156,7 +156,8 @@ export default async function handler(req, res) {
     );
 
     const host = req.headers['x-forwarded-host'] || req.headers.host;
-    const base = 'https://' + host;
+    const base = (process.env.PAYSUITE_RETURN_URL || ('https://' + host)).replace(/\/+$/, '');
+    const callbackUrl = (process.env.PAYSUITE_WEBHOOK_URL || base + '/api/webhook').trim();
     let pay;
     try {
       pay = await createPayment({
@@ -164,7 +165,7 @@ export default async function handler(req, res) {
         reference: orderId.replace(/-/g, ''),
         description: 'Bilhetes QR+ Nova Era',
         returnUrl: base + '/?order=' + orderId,
-        callbackUrl: base + '/api/webhook',
+        callbackUrl,
       });
       if (!pay || !pay.id || !pay.checkout_url) throw new Error('resposta PaySuite sem id/checkout_url');
     } catch (e) {

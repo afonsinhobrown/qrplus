@@ -21,6 +21,7 @@
 - Painéis QR+ / Tecnoincubadora (`public/admin.html`) e portal do promotor
 - Modo offline no scan e nas vendas do bar (fila local, sincronização automática ao voltar a rede)
 - PIN do operador demo alterado (novo PIN `482915`; admin demo `+258840000001` / `739204`)
+- Variáveis PaySuite alinhadas com o projecto Teka (`PAYSUITE_API_TOKEN`, `PAYSUITE_WEBHOOK_SECRET`, `PAYSUITE_BASE_URL`, `PAYSUITE_WEBHOOK_URL`, `PAYSUITE_RECONCILE_INTERVAL_MS`, `PAYSUITE_TIMEOUT`, `PAYSUITE_RETURN_URL`) e validação `X-Signature` (HMAC-SHA256) no webhook
 
 ## Estado da v2/v3 (online e testada na base de dados)
 - Migrações: `db/schema.sql`, `db/002_v2.sql`; executar `db/003_v3.sql` na base existente
@@ -37,7 +38,7 @@
 6. Payouts executados pela PaySuite (a lógica interna e o bloqueio por dívida já estão feitos)
 7. Reembolsos executados pela PaySuite (pedido/aprovação e livro-razão já estão feitos)
 8. Aplicação do bónus de recarga (`topup_bonus`) quando a recarga online existir
-9. Confirmar na documentação da PaySuite os campos, a consulta de pagamento e a assinatura do webhook
+9. Confirmar na documentação da PaySuite os campos e a consulta de pagamento (assinatura do webhook já validada com `X-Signature`, igual ao Teka)
 10. Teste com pagamento real de valor mínimo; verificação da assinatura do webhook
 
 ## Pendentes do cliente / externos

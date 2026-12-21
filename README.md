@@ -25,8 +25,14 @@ Executar por ordem:
 - `DATABASE_URL` — ligação Neon
 - `SESSION_SECRET` — segredo das sessões da equipa
 - `SCAN_API_KEY` — chave técnica da API de leitura na porta
-- `PAYSUITE_API_TOKEN` — token da PaySuite (integração adiada; pagamentos online ficam 503 enquanto faltar)
-- `PAYSUITE_API_URL` — por defeito `https://paysuite.tech/api/v1`
+- PaySuite (mesmas variáveis do projecto Teka):
+  - `PAYSUITE_API_TOKEN` — token Bearer da API (pagamentos online ficam 503 enquanto faltar)
+  - `PAYSUITE_WEBHOOK_SECRET` — segredo `whsec_...` para validar `X-Signature` (HMAC-SHA256) em `/api/webhook`
+  - `PAYSUITE_BASE_URL` — por defeito `https://paysuite.tech/api/v1`
+  - `PAYSUITE_WEBHOOK_URL` — URL do webhook enviada à PaySuite, ex.: `https://<domínio>/api/webhook`
+  - `PAYSUITE_RECONCILE_INTERVAL_MS` — intervalo de reconciliação (por defeito `60000`)
+  - `PAYSUITE_TIMEOUT` — timeout HTTP em segundos (por defeito `20`)
+  - `PAYSUITE_RETURN_URL` — URL público base para `return_url` (opcional)
 
 ## API (`api/`)
 - Público: `event`, `checkout`, `order`, `webhook`, `card-public`, `ticket` (transferência/notificação), `orgs` (`register`).
