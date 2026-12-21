@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR+ Nova Era — Painel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mu:#A7A2D1;--line:#322C6B;--gold:#FFB627;--ok:#3BD6A8;--okbg:#0F3B30;--bad:#FF7BA6;--badbg:#4A1531;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0 0 10px}h2{font-size:24px;margin-top:6px}h3{font-size:18px;margin:14px 0 6px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700}.brand .logo{background:var(--gold);color:#2A1D00;border-radius:8px;padding:4px 8px;font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+input,select,textarea{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;margin:4px 0}
+label{display:block;font-size:13px;color:var(--mu);font-weight:600;margin-top:8px}
+button{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:600 14px Figtree,system-ui;cursor:pointer}
+button.go{background:var(--gold);color:#2A1D00;border:0}button.danger{color:var(--bad);border-color:var(--bad)}button.small{padding:6px 10px;font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}nav button.on{background:var(--line)}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ln:last-child{border:0}
+.mu{color:var(--mu);font-size:13px}.err{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line)}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button.on{background:var(--line)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mu);font-weight:600}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow:auto}
+@media print{nav,.top .row,button{display:none}body{background:#fff;color:#000}.box{border-color:#999}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
+const fmtDate=d=>d?new Date(d).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'}):'—';
+let T=sessionStorage.getItem('t'),U=sessionStorage.getItem('u')||'',EVENTS=[],EVENT_ID=sessionStorage.getItem('ev')||'',tab='painel',TEAM=null;
+async function api(path,method,body){
+  const r=await fetch(path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},T?{Authorization:'Bearer '+T}:{}),body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&T){logout();throw new Error('Sessão expirada')}
+  if(!r.ok)throw new Error(j.error||'Erro');
+  return j;
+}
+function logout(){sessionStorage.clear();T=null;EVENTS=[];login()}
+function login(msg){
+  $('#app').innerHTML=`<div class="brand" style="margin-bottom:18px"><span class="logo">QR+</span><span>Nova Era — Painel</span></div>
+  <div class="box" style="max-width:420px"><h2>Entrar</h2><p class="mu">Telemóvel e PIN da equipa (administração, supervisão ou promotor).</p>
+  <label>Telemóvel</label><input id="ph" type="tel" placeholder="+258 84 000 0000">
+  <label>PIN</label><input id="pn" type="password" inputmode="numeric">
+  <p class="err">${esc(msg||'')}</p><button class="go" id="lg" style="width:100%;margin-top:8px">Entrar</button></div>
+  <p class="mu">Sem conta de promotor? <a href="/promotor.html" style="color:inherit">Registar promotor</a> · <a href="/staff.html" style="color:inherit">App da equipa</a></p>`;
+  $('#lg').onclick=async()=>{try{const j=await api('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);boot()}catch(e){login(e.message)}};
+}
+async function boot(){
+  try{
+    const j=await api('/api/events');EVENTS=j.events||[];
+    if(!EVENTS.find(e=>e.id===EVENT_ID))EVENT_ID=EVENTS.length?EVENTS[0].id:'';
+    shell();render();
+  }catch(e){login(e.message)}
+}
+function currentEvent(){return EVENTS.find(e=>e.id===EVENT_ID)}
+function shell(){
+  const tabs=[['painel','Painel'],['promotores','Promotores'],['equipa','Equipa'],['promocoes','Promoções'],['payouts','Payouts'],['reembolsos','Reembolsos']];
+  $('#app').innerHTML=`<div class="top"><div class="brand"><span class="logo">QR+</span><span>Nova Era — Painel</span></div>
+    <div class="row"><span class="mu">${esc(U)}</span><button id="out" class="small">Sair</button></div></div>
+  <div class="row"><select id="evsel" style="max-width:460px">${EVENTS.map(e=>`<option value="${e.id}" ${e.id===EVENT_ID?'selected':''}>${esc(e.name)} — ${esc(e.status)}</option>`).join('')||'<option value="">Sem eventos</option>'}</select>
+  <a href="/promotor.html" class="mu" style="color:inherit">Portal do promotor</a></div>
+  <nav class="tabs">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</nav>
+  <div id="view"></div>`;
+  $('#out').onclick=logout;
+  $('#evsel').onchange=e=>{EVENT_ID=e.target.value;sessionStorage.setItem('ev',EVENT_ID);render()};
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shell();render()});
+}
+function msg(el,h,cls){const x=$(el);if(x)x.innerHTML=`<p class="${cls||'mu'}">${h}</p>`}
+async function render(){
+  const v=$('#view');if(!v)return;
+  try{
+    if(tab==='painel')return tabPainel(v);
+    if(tab==='promotores')return tabPromotores(v);
+    if(tab==='equipa')return tabEquipa(v);
+    if(tab==='promocoes')return tabPromocoes(v);
+    if(tab==='payouts')return tabPayouts(v);
+    if(tab==='reembolsos')return tabReembolsos(v);
+  }catch(e){v.innerHTML='<div class="box err">'+esc(e.message)+'</div>'}
+}
+async function tabPainel(v){
+  const ev=currentEvent();
+  if(!ev)return v.innerHTML='<div class="box">Sem eventos.</div>';
+  v.innerHTML='<div class="mu">A carregar relatório…</div>';
+  const j=await api('/api/report?event_id='+EVENT_ID),f=j.financial||{},n=Number;
+  const rows=[['Bilhetes vendidos',f.tickets_sold??0],['Bilhetes de cortesia',f.complimentary_tickets??0],['Receita de bilhetes',mt(f.ticket_revenue)],['Taxas de serviço aos clientes',mt(f.customer_fees)],['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['QR+ / Nova Era (serviços de campo)',mt(f.novaera_fee_total)],['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário',mt(j.debt.open_debt)]];
+  const ent=j.door.reduce((a,h)=>a+n(h.entries),0);
+  v.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between"><div><h2>${esc(ev.name)}</h2><span class="mu">${esc(ev.slug)} · ${esc(ev.organization_name||'')} · ${fmtDate(ev.starts_at)}</span></div><span class="pill ${ev.status==='live'||ev.status==='published'?'ok':''}">${esc(ev.status)}</span></div>
+    <div class="row" style="margin-top:10px"><button id="csv" class="small">Exportar CSV</button><button id="pdf" class="small">Imprimir / PDF</button>
+    ${['published','live','closed','draft'].map(s=>`<button class="small st" data-s="${s}">${s}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px"><button id="postpone" class="small">Adiar evento</button><button id="cancel" class="small danger">Cancelar evento</button></div>
+    <p id="pmsg"></p></div>
+  <div class="grid"><div class="box">${rows.map(r=>`<div class="ln"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="ln"><span>Payout</span><b class="${n(j.debt.open_debt)>0?'err':'ok'}">${n(j.debt.open_debt)>0?'Bloqueado por dívida':'Livre'}</b></div></div>
+  <div class="box"><h3>Entradas (${ent}) · Cartões (${j.cards})</h3>${j.pos.map(p=>`<div class="ln"><span>${esc(p.pos_point)} (${p.sales_count})</span><b>${mt(p.revenue)}</b></div>`).join('')||'<span class="mu">Sem vendas.</span>'}<h3>Por hora</h3>${j.door.map(h=>`<div class="ln"><span>${new Date(h.hour).getHours()}h</span><b>${h.entries}</b></div>`).join('')||'<span class="mu">Sem leituras.</span>'}</div></div>`;
+  $('#csv').onclick=async()=>{const r=await fetch('/api/report?event_id='+EVENT_ID+'&format=csv',{headers:{Authorization:'Bearer '+T}});const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='relatorio.csv';a.click();URL.revokeObjectURL(a.href)};
+  $('#pdf').onclick=()=>window.print();
+  document.querySelectorAll('.st').forEach(b=>b.onclick=async()=>{try{await api('/api/events','POST',{action:'set_status',id:EVENT_ID,status:b.dataset.s});await boot()}catch(e){msg('#pmsg',esc(e.message),'err')}});
+  $('#postpone').onclick=async()=>{const reason=prompt('Motivo do adiamento:');if(reason==null)return;try{const r=await api('/api/refunds','POST',{action:'event_postpone',event_id:EVENT_ID,reason});msg('#pmsg','Evento adiado. Pedidos de reembolso criados: '+r.created,'ok');await boot()}catch(e){msg('#pmsg',esc(e.message),'err')}};
+  $('#cancel').onclick=async()=>{const reason=prompt('Motivo do cancelamento:');if(reason==null)return;if(!confirm('Cancelar o evento e criar pedidos de reembolso?'))return;try{const r=await api('/api/refunds','POST',{action:'event_cancel',event_id:EVENT_ID,reason});msg('#pmsg','Evento cancelado. Pedidos de reembolso criados: '+r.created,'ok');await boot()}catch(e){msg('#pmsg',esc(e.message),'err')}};
+}
+async function tabPromotores(v){
+  v.innerHTML='<div class="mu">A carregar…</div>';
+  const j=await api('/api/orgs');
+  v.innerHTML=`<div class="box"><h2>Promotores</h2><p class="mu">Aprovação de organizações promotoras. Registo público em <a href="/promotor.html" style="color:inherit">/promotor.html</a>.</p>
+  ${j.organizations.map(o=>`<div class="box" style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>${esc(o.name)}</b><span class="pill ${o.status==='approved'?'ok':o.status==='pending'?'':'bad'}">${esc(o.status)}</span></div>
+  <div class="mu">NUIT ${esc(o.nuit||'')} · Rep. ${esc(o.legal_rep_name||'')} (${esc(o.legal_rep_doc||'')}) · Conta ${esc(o.payout_account||'')}<br>Contacto ${esc(o.contact_phone||'')} ${esc(o.contact_email||'')} · Dono ${esc(o.owner_name||'')} ${esc(o.owner_phone||'')}</div>
+  <div class="row" style="margin-top:8px"><button class="small" data-a="approve" data-id="${o.id}">Aprovar</button><button class="small" data-a="reject" data-id="${o.id}">Rejeitar</button><button class="small" data-a="suspend" data-id="${o.id}">Suspender</button></div></div>`).join('')||'<p class="mu">Sem promotores registados.</p>'}</div>`;
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{try{await api('/api/orgs','POST',{action:b.dataset.a,org_id:b.dataset.id});render()}catch(e){alert(e.message)}});
+}
+async function loadTeam(){if(!TEAM)TEAM=await api('/api/team');return TEAM}
+async function tabEquipa(v){
+  v.innerHTML='<div class="mu">A carregar…</div>';
+  const j=await loadTeam();
+  const evOpts=j.events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
+  const orgOpts=j.organizations.map(o=>`<option value="${o.id}">${esc(o.name)} (${esc(o.kind)})</option>`).join('');
+  const roleOpts=['tecno_admin','novaera_admin','supervisor','door_operator','pos_operator','promoter_owner','promoter_staff','customer'].map(r=>`<option>${r}</option>`).join('');
+  v.innerHTML=`<div class="box"><h2>Equipa e perfis</h2>
+  <h3>Novo utilizador / actualizar</h3>
+  <div class="grid"><div><label>Nome completo</label><input id="fn"></div><div><label>Telemóvel</label><input id="fp" placeholder="+258..."></div>
+  <div><label>E-mail (opcional)</label><input id="fe" type="email"></div><div><label>PIN (4-8 dígitos)</label><input id="fpin" inputmode="numeric"></div>
+  <div><label>Perfil</label><select id="frole">${roleOpts}</select></div><div><label>Organização</label><select id="forg"><option value="">—</option>${orgOpts}</select></div></div>
+  <label>Âmbito por evento (nenhum = todos)</label><div class="row">${j.events.map(e=>`<label style="display:flex;gap:6px;align-items:center;margin:2px 8px 2px 0;color:var(--ink)"><input type="checkbox" class="fev" value="${e.id}" style="width:auto">${esc(e.name)}</label>`).join('')}</div>
+  <p class="err" id="tmsg"></p><button class="go" id="saveu">Guardar utilizador</button></div>
+  <div class="box"><h3>Utilizadores</h3><table><tr><th>Nome</th><th>Telemóvel</th><th>Perfis</th><th>Estado</th><th></th></tr>
+  ${j.users.map(u=>`<tr><td>${esc(u.full_name)}<br><span class="mu">${esc(u.email||'')}</span></td><td>${esc(u.phone||'')}</td>
+  <td>${(u.roles||[]).map(r=>`<span class="pill">${esc(r.role)}</span>`).join(' ')}<br><span class="mu">${(u.scopes||[]).map(id=>{const e=j.events.find(x=>x.id===id);return esc(e?e.name:id.slice(0,8))}).join(', ')}</span></td>
+  <td><span class="pill ${u.status==='active'?'ok':'bad'}">${esc(u.status)}</span></td>
+  <td><button class="small" data-pin="${u.id}">PIN</button> <button class="small" data-st="${u.id}" data-v="${u.status==='active'?'suspended':'active'}">${u.status==='active'?'Suspender':'Activar'}</button></td></tr>`).join('')}</table></div>`;
+  $('#saveu').onclick=async()=>{
+    const body={action:'create',full_name:$('#fn').value.trim(),phone:$('#fp').value.trim(),email:$('#fe').value.trim()||null,pin:$('#fpin').value.trim(),role:$('#frole').value,organization_id:$('#forg').value||null,event_ids:[...document.querySelectorAll('.fev:checked')].map(x=>x.value)};
+    try{await api('/api/team','POST',body);TEAM=null;render()}catch(e){msg('#tmsg',esc(e.message),'err')}
+  };
+  document.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{const pin=prompt('Novo PIN (4-8 dígitos):');if(!pin)return;try{await api('/api/team','POST',{action:'set_pin',user_id:b.dataset.pin,pin:pin.trim()});alert('PIN actualizado')}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{try{await api('/api/team','POST',{action:'set_status',user_id:b.dataset.st,status:b.dataset.v});TEAM=null;render()}catch(e){alert(e.message)}});
+}
+async function tabPromocoes(v){
+  const ev=currentEvent();if(!ev)return v.innerHTML='<div class="mu">Sem evento.</div>';
+  v.innerHTML='<div class="mu">A carregar…</div>';
+  const j=await api('/api/promo?event_id='+EVENT_ID);
+  const tt=ev.ticket_types||[];
+  v.innerHTML=`<div class="box"><h2>Promoções — ${esc(ev.name)}</h2>
+  <div class="grid"><div><label>Nome</label><input id="pn" placeholder="Ex.: Lote inicial"></div><div><label>Tipo</label><select id="pk"><option value="early_bird">early_bird</option><option value="code">code</option><option value="package">package</option><option value="topup_bonus">topup_bonus</option></select></div>
+  <div><label>Código (se code)</label><input id="pc" placeholder="Ex.: QR20"></div><div><label>Desconto</label><select id="pdt"><option value="percent">percentagem</option><option value="fixed">valor fixo (MT)</option></select></div>
+  <div><label>Valor desconto</label><input id="pdv" type="number" value="10"></div><div><label>Bónus recarga (MT)</label><input id="pbv" type="number" value="0"></div>
+  <div><label>Máx. usos (opcional)</label><input id="pmu" type="number"></div><div><label>Estado</label><select id="pst"><option value="draft">draft</option><option value="active">active</option><option value="paused">paused</option></select></div></div>
+  <label>Bilhetes incluídos (quantidade por tipo; vazio = todos, 1 cada)</label>
+  <div class="grid">${tt.map(t=>`<div class="row"><label style="flex:1;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" class="pitem" value="${t.id}" style="width:auto">${esc(t.name)} (${mt(t.list_price)})</label><input type="number" class="pqty" data-id="${t.id}" value="1" style="width:80px" min="1"></div>`).join('')}</div>
+  <p id="pmsg"></p><div class="row"><button id="sim">Simular no servidor</button><button class="go" id="savep">Guardar promoção</button></div><pre id="simout" style="display:none"></pre></div>
+  <div class="box"><h3>Promoções existentes</h3><table><tr><th>Nome</th><th>Tipo</th><th>Código</th><th>Valor</th><th>Usos</th><th>Estado</th><th></th></tr>
+  ${j.promotions.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.kind)}</td><td>${esc(p.code||'—')}</td><td>${p.discount_type?esc(p.discount_value)+(p.discount_type==='percent'?'%':' MT'):(p.topup_bonus_value?mt(p.topup_bonus_value):'—')}</td><td>${p.used_count}/${p.max_uses??'∞'}</td><td>${esc(p.status)}</td>
+  <td>${p.status==='active'?`<button class="small pset" data-id="${p.id}" data-v="paused">Pausar</button>`:`<button class="small pset" data-id="${p.id}" data-v="active">Activar</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mu">Sem promoções.</td></tr>'}</table></div>`;
+  const payload=()=>({action:'save',event_id:EVENT_ID,name:$('#pn').value.trim(),kind:$('#pk').value,code:$('#pc').value.trim()||undefined,discount_type:$('#pdt').value,discount_value:Number($('#pdv').value||0),topup_bonus_value:Number($('#pbv').value||0),max_uses:$('#pmu').value?Number($('#pmu').value):null,status:$('#pst').value,
+    items:[...document.querySelectorAll('.pitem:checked')].map(x=>({ticket_type_id:x.value,quantity:Number(document.querySelector('.pqty[data-id="'+x.value+'"]').value||1)}))});
+  $('#sim').onclick=async()=>{try{const r=await api('/api/promo','POST',Object.assign(payload(),{action:'simulate'}));$('#simout').style.display='block';$('#simout').textContent=JSON.stringify(r.simulation,null,2);}catch(e){msg('#pmsg',esc(e.message),'err')}};
+  $('#savep').onclick=async()=>{try{await api('/api/promo','POST',payload());render()}catch(e){msg('#pmsg',esc(e.message),'err')}};
+  document.querySelectorAll('.pset').forEach(b=>b.onclick=async()=>{try{await api('/api/promo','POST',{action:'set_status',event_id:EVENT_ID,id:b.dataset.id,status:b.dataset.v});render()}catch(e){alert(e.message)}});
+}
+async function tabPayouts(v){
+  v.innerHTML='<div class="mu">A carregar…</div>';
+  const [j,tm]=await Promise.all([api('/api/payouts?event_id='+EVENT_ID),loadTeam()]);
+  v.innerHTML=`<div class="box"><h2>Payouts</h2>
+  <div class="grid"><div class="box"><h3>Saldos do evento</h3>${(j.balances||[]).map(b=>`<div class="ln"><span>${esc(b.kind)}</span><b>${mt(b.balance)}</b></div>`).join('')||'<span class="mu">Sem movimentos.</span>'}</div>
+  <div class="box"><h3>Bloqueio por dívida</h3><div class="ln"><span>Dívida em numerário em aberto</span><b class="${j.debt.open_debt>0?'err':'ok'}">${mt(j.debt.open_debt)}</b></div>
+  <div class="ln"><span>Promotor</span><b>${j.blocked.promoter?'Bloqueado':'Livre'}</b></div><div class="ln"><span>Operador de campo</span><b>${j.blocked.field_operator?'Bloqueado':'Livre'}</b></div><div class="ln"><span>Plataforma</span><b>${j.blocked.platform_owner?'Bloqueado':'Livre'}</b></div></div></div>
+  <h3>Criar payout</h3><div class="grid"><div><label>Beneficiário</label><select id="pbo">${tm.organizations.map(o=>`<option value="${o.id}">${esc(o.name)} (${esc(o.kind)})</option>`).join('')}</select></div>
+  <div><label>Tipo</label><select id="pbk"><option value="promoter">promoter</option><option value="field_operator">field_operator</option><option value="platform_owner">platform_owner</option></select></div>
+  <div><label>Valor (MT)</label><input id="pba" type="number"></div></div><p id="pmsg"></p><button class="go" id="addp">Criar payout</button></div>
+  <div class="box"><h3>Payouts do evento</h3><table><tr><th>Beneficiário</th><th>Tipo</th><th>Valor</th><th>Estado</th><th></th></tr>
+  ${j.payouts.map(p=>`<tr><td>${esc(p.beneficiary_name)}</td><td>${esc(p.beneficiary_kind)}</td><td>${mt(p.amount)}</td><td><span class="pill ${p.status==='paid'||p.status==='approved'?'ok':p.status==='failed'?'bad':''}">${esc(p.status)}</span></td>
+  <td>${p.status==='pending'?`<button class="small" data-pa="${p.id}">Aprovar</button>`:''}${p.status==='approved'?`<button class="small" data-pp="${p.id}">Marcar pago (ref.)</button>`:''}${['pending','approved'].includes(p.status)?`<button class="small danger" data-pf="${p.id}">Falhar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">Sem payouts.</td></tr>'}</table></div>`;
+  $('#addp').onclick=async()=>{try{await api('/api/payouts','POST',{action:'create',event_id:EVENT_ID,beneficiary_org_id:$('#pbo').value,beneficiary_kind:$('#pbk').value,amount:Number($('#pba').value)});render()}catch(e){msg('#pmsg',esc(e.message),'err')}};
+  document.querySelectorAll('[data-pa]').forEach(b=>b.onclick=async()=>{try{await api('/api/payouts','POST',{action:'approve',event_id:EVENT_ID,id:b.dataset.pa});render()}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=async()=>{try{await api('/api/payouts','POST',{action:'fail',event_id:EVENT_ID,id:b.dataset.pf});render()}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=async()=>{const ref=prompt('Referência PaySuite do payout (fica para depois se cancelar):');if(!ref)return;try{await api('/api/payouts','POST',{action:'mark_paid',event_id:EVENT_ID,id:b.dataset.pp,paysuite_payout_id:ref});render()}catch(e){alert(e.message)}});
+}
+async function tabReembolsos(v){
+  v.innerHTML='<div class="mu">A carregar…</div>';
+  const j=await api('/api/refunds?event_id='+EVENT_ID);
+  v.innerHTML=`<div class="box"><h2>Reembolsos e cancelamentos</h2>
+  <div class="grid"><div><label>Reembolso de saldo de cartão</label><input id="crn" placeholder="Número do cartão"><label>Motivo</label><input id="crr" placeholder="Opcional"><button id="crb">Pedir reembolso de cartão</button></div>
+  <div><label>Cancelar / adiar evento</label><input id="evr" placeholder="Motivo"><div class="row" style="margin-top:6px"><button id="evp">Adiar e criar reembolsos</button><button id="evc" class="danger">Cancelar evento</button></div></div></div>
+  <p id="rmsg"></p></div>
+  <div class="box"><h3>Pedidos de reembolso</h3><table><tr><th>Data</th><th>Tipo</th><th>Referência</th><th>Valor</th><th>Estado</th><th></th></tr>
+  ${j.refunds.map(r=>`<tr><td>${fmtDate(r.requested_at)}</td><td>${esc(r.kind)}</td><td>${esc(r.invoice_number||r.card_number||r.buyer_email||r.buyer_phone||'—')}</td><td>${mt(r.amount)}<br><span class="mu">taxa ${mt(r.fee_retained)}</span></td><td><span class="pill ${r.status==='approved'||r.status==='paid'?'ok':r.status==='rejected'?'bad':''}">${esc(r.status)}</span></td>
+  <td>${r.status==='requested'?`<button class="small" data-ra="${r.id}">Aprovar</button> <button class="small danger" data-rr="${r.id}">Rejeitar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="mu">Sem pedidos.</td></tr>'}</table></div>`;
+  $('#crb').onclick=async()=>{try{await api('/api/refunds','POST',{action:'card_refund',event_id:EVENT_ID,card_number:$('#crn').value.trim(),reason:$('#crr').value.trim()||null});render()}catch(e){msg('#rmsg',esc(e.message),'err')}};
+  $('#evp').onclick=async()=>{try{const r=await api('/api/refunds','POST',{action:'event_postpone',event_id:EVENT_ID,reason:$('#evr').value.trim()});msg('#rmsg','Criados '+r.created+' pedidos.','ok');boot()}catch(e){msg('#rmsg',esc(e.message),'err')}};
+  $('#evc').onclick=async()=>{if(!confirm('Cancelar evento?'))return;try{const r=await api('/api/refunds','POST',{action:'event_cancel',event_id:EVENT_ID,reason:$('#evr').value.trim()});msg('#rmsg','Criados '+r.created+' pedidos.','ok');boot()}catch(e){msg('#rmsg',esc(e.message),'err')}};
+  document.querySelectorAll('[data-ra]').forEach(b=>b.onclick=async()=>{try{await api('/api/refunds','POST',{action:'approve',event_id:EVENT_ID,refund_id:b.dataset.ra});render()}catch(e){alert(e.message)}});
+  document.querySelectorAll('[data-rr]').forEach(b=>b.onclick=async()=>{try{await api('/api/refunds','POST',{action:'reject',event_id:EVENT_ID,refund_id:b.dataset.rr});render()}catch(e){alert(e.message)}});
+}
+T?boot():login();
+</script>
+</body>
+</html>

@@ -21,8 +21,10 @@ export default async function handler(req, res) {
       return bad();
     }
     await q(`UPDATE users SET pin_fails = 0, pin_locked_until = NULL WHERE id = $1`, [u.id]);
-    const token = sign({ uid: u.id, name: u.full_name, roles: u.roles, exp: Date.now() + 12 * 3600 * 1000 });
-    json(res, 200, { token, name: u.full_name, roles: u.roles });
+    const scopes = await q(`SELECT event_id FROM user_event_scopes WHERE user_id = $1`, [u.id]);
+    const scopeIds = scopes.map((s) => s.event_id);
+    const token = sign({ uid: u.id, name: u.full_name, roles: u.roles, scopes: scopeIds, exp: Date.now() + 12 * 3600 * 1000 });
+    json(res, 200, { token, name: u.full_name, roles: u.roles, scopes: scopeIds });
   } catch (e) {
     console.error(e);
     json(res, 500, { error: 'Erro interno' });

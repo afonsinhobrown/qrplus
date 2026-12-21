@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nova Era Equipa</title>
+<title>QR+ Nova Era — Equipa</title>
 <style>
 :root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mu:#A7A2D1;--line:#322C6B;--gold:#FFB627;--ok:#3BD6A8;--okbg:#0F3B30;--bad:#FF7BA6;--badbg:#4A1531;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 calc(76px + env(safe-area-inset-bottom,0))}
@@ -25,6 +25,11 @@ video{width:100%;border-radius:14px;background:#000;max-height:240px}.ln{display
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
 let T=sessionStorage.getItem('t'),U=sessionStorage.getItem('u')||'',EV=null,tab='door',CAT=[],cart={},card='',stream=null,lastScan={c:'',t:0},cnt={ok:0,no:0};
+const SQ='qrplus_scan_q',PQ='qrplus_pos_q';
+const readQ=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
+const writeQ=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const isNet=e=>!navigator.onLine||/failed to fetch|network|load failed|fetch/i.test(String(e&&e.message||''));
+function pendingTxt(){const s=readQ(SQ).length,p=readQ(PQ).length;return (s||p)?`Offline: ${s} leitura(s) e ${p} venda(s) por sincronizar.`:'Tudo sincronizado.'}
 async function call(path,method,body){
   const r=await fetch(path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},T?{Authorization:'Bearer '+T}:{}),body:body?JSON.stringify(body):undefined});
   const j=await r.json().catch(()=>({}));
@@ -33,12 +38,30 @@ async function call(path,method,body){
 }
 function logout(){sessionStorage.clear();T=null;stop();login()}
 function login(msg){
-  $('#app').innerHTML=`<h1>Nova Era · Equipa</h1><p class="mu">Entra com o teu telemóvel e PIN.</p><input id="ph" type="tel" placeholder="+258 84 000 0000" autocomplete="username"><input id="pn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar</button>`;
+  $('#app').innerHTML=`<h1>QR+ Nova Era — Equipa</h1><p class="mu">Entra com o teu telemóvel e PIN.</p><input id="ph" type="tel" placeholder="+258 84 000 0000" autocomplete="username"><input id="pn" type="password" inputmode="numeric" placeholder="PIN" autocomplete="current-password"><p class="err">${esc(msg||'')}</p><button class="go" id="lg">Entrar</button>`;
   $('#lg').onclick=async()=>{try{const j=await call('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);start()}catch(e){login(e.message)}};
 }
 async function start(){
   try{EV=(await call('/api/event?slug=noite-nova-era')).event;const c=await call('/api/pos?event_id='+EV.id);CAT=c.items.filter(i=>i.product_id)}catch(e){return login(e.message)}
   show('door');
+  if(navigator.onLine) flushQueues();
+}
+window.addEventListener('online',()=>{if(T)flushQueues()});
+async function flushQueues(){
+  const sq=readQ(SQ);
+  while(sq.length){
+    try{
+      const x=sq[0];const j=await call('/api/scan','POST',{code:x.code,event_id:x.event_id,offline:true});
+      sq.shift();writeQ(SQ,sq);
+      if(j.result==='ok')cnt.ok++;else cnt.no++;
+      if($('#n1')){$('#n1').textContent=cnt.ok;$('#n2').textContent=cnt.no}
+    }catch(e){break}
+  }
+  const pq=readQ(PQ);
+  while(pq.length){
+    try{const x=pq[0];await call('/api/pos','POST',x);pq.shift();writeQ(PQ,pq)}catch(e){break}
+  }
+  if($('#pq'))$('#pq').textContent=pendingTxt();
 }
 function shell(inner){
   $('#app').innerHTML=`<div class="ln"><div><b>${esc(EV.name)}</b><div class="mu">${esc(U)}</div></div><button id="out">Sair</button></div>${inner}<nav><button data-t="door" class="${tab==='door'?'on':''}">Porta</button><button data-t="cash" class="${tab==='cash'?'on':''}">Caixa e bar</button><button data-t="rep" class="${tab==='rep'?'on':''}">Relatório</button></nav>`;
@@ -48,7 +71,7 @@ function show(t){stop();tab=t;({door,cash,rep})[t]()}
 function stop(){if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}}
 
 function door(){
-  shell(`<h2>Controlo de acesso</h2><video id="v" playsinline muted hidden></video><div class="row" style="margin:8px 0"><button id="cam">Ligar câmara</button></div><input id="cd" placeholder="Ou escreve/cola o código do bilhete"><button class="go" id="sc">Validar código</button><div class="res" id="rs"><h1>Pronto</h1><p class="mu">Aponta a câmara ao QR do bilhete.</p></div><div class="row"><div class="box"><span class="mu">Entradas</span><div class="big" id="n1">${cnt.ok}</div></div><div class="box"><span class="mu">Recusados</span><div class="big" id="n2">${cnt.no}</div></div></div>`);
+  shell(`<h2>Controlo de acesso</h2><video id="v" playsinline muted hidden></video><div class="row" style="margin:8px 0"><button id="cam">Ligar câmara</button></div><input id="cd" placeholder="Ou escreve/cola o código do bilhete"><button class="go" id="sc">Validar código</button><p class="mu" id="pq">${pendingTxt()}</p><div class="res" id="rs"><h1>Pronto</h1><p class="mu">Aponta a câmara ao QR do bilhete.</p></div><div class="row"><div class="box"><span class="mu">Entradas</span><div class="big" id="n1">${cnt.ok}</div></div><div class="box"><span class="mu">Recusados</span><div class="big" id="n2">${cnt.no}</div></div></div>`);
   $('#sc').onclick=()=>{const c=$('#cd').value.trim();if(c){scan(c);$('#cd').value=''}};
   $('#cam').onclick=async()=>{
     if(!('BarcodeDetector' in window))return alert('Este navegador não lê QR pela câmara. Usa o Chrome no Android ou escreve o código.');
@@ -59,33 +82,47 @@ function door(){
 async function scan(code){
   const rs=$('#rs');if(!rs)return;
   try{const j=await call('/api/scan','POST',{code,event_id:EV.id});const m={ok:['ok','Entrada libertada',j.type||''],duplicate:['bad','Bilhete já usado',''],invalid:['bad','Bilhete inválido',''],wrong_event:['bad','Bilhete de outro evento',''],cancelled:['bad','Bilhete cancelado','']}[j.result];
-    j.result==='ok'?cnt.ok++:cnt.no++;rs.className='res '+m[0];rs.innerHTML=`<h1>${m[1]}</h1><p>${esc(m[2])}</p>`;$('#n1').textContent=cnt.ok;$('#n2').textContent=cnt.no;if(navigator.vibrate)navigator.vibrate(j.result==='ok'?80:[150,80,150])}
-  catch(e){rs.className='res bad';rs.innerHTML='<h1>Erro</h1><p>'+esc(e.message)+'</p>'}
+    j.result==='ok'?cnt.ok++:cnt.no++;rs.className='res '+m[0];rs.innerHTML=`<h1>${m[1]}</h1><p>${esc(m[2])}</p>`;$('#n1').textContent=cnt.ok;$('#n2').textContent=cnt.no;if($('#pq'))$('#pq').textContent=pendingTxt();if(navigator.vibrate)navigator.vibrate(j.result==='ok'?80:[150,80,150])}
+  catch(e){
+    if(isNet(e)){const sq=readQ(SQ);sq.push({code,event_id:EV.id,ts:Date.now()});writeQ(SQ,sq);rs.className='res';rs.innerHTML=`<h1>Offline</h1><p>Código guardado para sincronizar.</p>`;if($('#pq'))$('#pq').textContent=pendingTxt();}
+    else{rs.className='res bad';rs.innerHTML='<h1>Erro</h1><p>'+esc(e.message)+'</p>'}
+  }
 }
 
 function cash(){
   const total=CAT.reduce((a,p)=>a+(cart[p.product_id]||0)*p.price,0);
-  shell(`<h2>Cartão</h2><input id="cn" placeholder="Número do cartão (ex.: NE-0001)" value="${esc(card)}"><div class="row"><button id="is">Emitir cartão</button><button id="bl">Ver saldo</button></div><div class="box" id="st"><span class="mu">Escolhe uma acção.</span></div>
+  shell(`<h2>Cartão</h2><input id="cn" placeholder="Número do cartão (ex.: NE-0001)" value="${esc(card)}"><div class="row"><button id="is">Emitir cartão</button><button id="bl">Ver saldo</button></div><div class="row"><button id="bk">Bloquear</button><button id="rp">Substituir</button></div><input id="tn" placeholder="Cartão destino (transferir saldo)"><input id="ta" type="number" inputmode="decimal" placeholder="Valor a transferir (MT)"><button id="tr">Transferir saldo</button><div class="box" id="st"><span class="mu">Escolhe uma acção.</span></div>
   <h2>Recarregar em numerário</h2><div class="row">${[200,500,1000,2000].map(v=>`<button data-v="${v}">${mt(v)}</button>`).join('')}</div><p class="mu">A recarga fica como dívida do tablet até ser paga pela PaySuite.</p>
   <h2>Bar</h2><div class="box">${CAT.map(p=>`<div class="pr"><span>${esc(p.name)} <span class="mu">${mt(p.price)}</span></span><span class="row" style="flex:none;align-items:center"><button data-m="${p.product_id}">−</button><b>${cart[p.product_id]||0}</b><button data-p="${p.product_id}">+</button></span></div>`).join('')}<div class="ln big" style="margin-top:8px"><span>Total</span><span>${mt(total)}</span></div><button class="go" id="cb" ${total?'':'disabled'}>Cobrar do cartão</button></div>`);
   const num=()=>{card=$('#cn').value.trim();return card},msg=(h,c)=>{$('#st').innerHTML=`<span class="${c||''}">${h}</span>`};
   $('#is').onclick=async()=>{if(!num())return;try{await call('/api/card','POST',{action:'issue',event_id:EV.id,card_number:card});msg('Cartão '+esc(card)+' emitido. Saldo 0 MT.')}catch(e){msg(esc(e.message),'err')}};
   $('#bl').onclick=async()=>{if(!num())return;try{const j=await call('/api/card?event_id='+EV.id+'&number='+encodeURIComponent(card));msg('Saldo: <b class="big">'+mt(j.balance)+'</b>')}catch(e){msg(esc(e.message),'err')}};
+  $('#bk').onclick=async()=>{if(!num())return;if(!confirm('Bloquear o cartão '+card+'?'))return;try{await call('/api/card','POST',{action:'block',event_id:EV.id,card_number:card});msg('Cartão '+esc(card)+' bloqueado.','err')}catch(e){msg(esc(e.message),'err')}};
+  $('#rp').onclick=async()=>{if(!num())return;const n=prompt('Número do novo cartão (o saldo é transferido):');if(!n)return;try{const j=await call('/api/card','POST',{action:'replace',event_id:EV.id,card_number:card,new_card_number:n.trim()});card=n.trim();msg('Novo cartão <b>'+esc(card)+'</b> emitido. Saldo: <b class="big">'+mt(j.balance)+'</b>')}catch(e){msg(esc(e.message),'err')}};
+  $('#tr').onclick=async()=>{if(!num())return;const to=$('#tn').value.trim(),amt=Number($('#ta').value);if(!to||!(amt>0))return msg('Indica o cartão destino e o valor.','err');try{const j=await call('/api/card','POST',{action:'transfer',event_id:EV.id,card_number:card,to_card_number:to,amount:amt,idem:crypto.randomUUID()});msg('Transferido. Saldo origem: <b>'+mt(j.from_balance)+'</b><br>Saldo destino: <b>'+mt(j.to_balance)+'</b>')}catch(e){msg(esc(e.message),'err')}};
   document.querySelectorAll('[data-v]').forEach(b=>b.onclick=async()=>{if(!num())return;try{const j=await call('/api/card','POST',{action:'cash_topup',event_id:EV.id,card_number:card,amount:+b.dataset.v,idem:crypto.randomUUID()});msg('Recarregado. Saldo: <b class="big">'+mt(j.balance)+'</b><br><span class="mu">Dívida em aberto do evento: '+mt(j.debt_open)+'</span>')}catch(e){msg(esc(e.message),'err')}});
   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cart[b.dataset.p]=(cart[b.dataset.p]||0)+1;cash()});
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{cart[b.dataset.m]=Math.max(0,(cart[b.dataset.m]||0)-1);cash()});
-  $('#cb').onclick=async()=>{if(!num())return;const items=CAT.filter(p=>cart[p.product_id]).map(p=>({product_id:p.product_id,qty:cart[p.product_id]}));
-    try{const j=await call('/api/pos','POST',{event_id:EV.id,point_id:CAT[0].point_id,card_number:card,items,ref:crypto.randomUUID()});cart={};cash();msg('Venda de '+mt(j.total)+' feita. Saldo: <b class="big">'+mt(j.balance)+'</b>','')}
-    catch(e){msg(e.message==='insufficient_balance'?'Saldo insuficiente. Recarrega o cartão.':esc(e.message),'err')}};
+  $('#cb').onclick=async()=>{if(!num())return;const items=CAT.filter(p=>cart[p.product_id]).map(p=>({product_id:p.product_id,qty:cart[p.product_id]}));const ref=crypto.randomUUID();
+    try{const j=await call('/api/pos','POST',{event_id:EV.id,point_id:CAT[0].point_id,card_number:card,items,ref});cart={};cash();msg('Venda de '+mt(j.total)+' feita. Saldo: <b class="big">'+mt(j.balance)+'</b>','')}
+    catch(e){
+      if(isNet(e)){const pq=readQ(PQ);pq.push({event_id:EV.id,point_id:CAT[0].point_id,card_number:card,items,ref});writeQ(PQ,pq);cart={};cash();msg('Offline: venda de '+mt(total)+' guardada para sincronizar.','')}
+      else msg(e.message==='insufficient_balance'?'Saldo insuficiente. Recarrega o cartão.':esc(e.message),'err');
+    }};
 }
 
 async function rep(){
   shell('<h2>Relatório do evento</h2><p class="mu">A carregar…</p>');
   try{const j=await call('/api/report?event_id='+EV.id),f=j.financial||{},n=Number;
-    const rows=[['Bilhetes vendidos',f.tickets_sold],['Receita de bilhetes',mt(f.ticket_revenue)],['Taxas de serviço aos clientes',mt(f.customer_fees)],['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['Nova Era (serviços de campo)',mt(f.novaera_fee_total)],['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário',mt(j.debt.open_debt)]];
+    const rows=[['Bilhetes vendidos',f.tickets_sold],['Receita de bilhetes',mt(f.ticket_revenue)],['Taxas de serviço aos clientes',mt(f.customer_fees)],['Tecnoincubadora (taxa sobre bilhetes)',mt(f.platform_fee_total)],['QR+ / Nova Era (serviços de campo)',mt(f.novaera_fee_total)],['Promotor (líquido de bilhetes)',mt(f.promoter_net_total)],['Consumo em bares',mt(f.pos_revenue)],['Saldo por devolver nos cartões',mt(f.wallets_unspent_balance)],['Dívida em numerário',mt(j.debt.open_debt)]];
     const ent=j.door.reduce((a,h)=>a+n(h.entries),0),mx=Math.max(1,...j.door.map(h=>n(h.entries)));
     $('#app').querySelector('h2').outerHTML='<h2>Relatório do evento</h2>';
-    $('#app').querySelector('.mu').outerHTML=`<div class="box">${rows.map(r=>`<div class="ln"><span>${r[0]}</span><b>${r[1]==null?0:r[1]}</b></div>`).join('')}<div class="ln"><span>Payout</span><b class="${n(j.debt.open_debt)>0?'err':''}">${n(j.debt.open_debt)>0?'Bloqueado por dívida':'Livre'}</b></div></div><h2>Entradas (${ent}) · Cartões emitidos (${j.cards})</h2><div class="box"><div class="bars">${j.door.map(h=>`<div><i style="height:${n(h.entries)/mx*80}px"></i>${new Date(h.hour).getHours()}h<br>${h.entries}</div>`).join('')||'<span class="mu">Sem leituras ainda.</span>'}</div></div><h2>Vendas por ponto</h2><div class="box">${j.pos.map(p=>`<div class="ln"><span>${esc(p.pos_point)} (${p.sales_count})</span><b>${mt(p.revenue)}</b></div>`).join('')||'<span class="mu">Sem vendas ainda.</span>'}</div><button class="go" onclick="rep()">Actualizar</button>`}
+    $('#app').querySelector('.mu').outerHTML=`<div class="box">${rows.map(r=>`<div class="ln"><span>${r[0]}</span><b>${r[1]==null?0:r[1]}</b></div>`).join('')}<div class="ln"><span>Payout</span><b class="${n(j.debt.open_debt)>0?'err':''}">${n(j.debt.open_debt)>0?'Bloqueado por dívida':'Livre'}</b></div></div>
+    <div class="row"><button id="csv">Exportar CSV (Excel)</button><button id="pdf">Imprimir / PDF</button></div>
+    <h2>Entradas (${ent}) · Cartões emitidos (${j.cards})</h2><div class="box"><div class="bars">${j.door.map(h=>`<div><i style="height:${n(h.entries)/mx*80}px"></i>${new Date(h.hour).getHours()}h<br>${h.entries}</div>`).join('')||'<span class="mu">Sem leituras ainda.</span>'}</div></div><h2>Vendas por ponto</h2><div class="box">${j.pos.map(p=>`<div class="ln"><span>${esc(p.pos_point)} (${p.sales_count})</span><b>${mt(p.revenue)}</b></div>`).join('')||'<span class="mu">Sem vendas ainda.</span>'}</div><button class="go" onclick="rep()">Actualizar</button>`;
+    $('#csv').onclick=async()=>{try{const r=await fetch('/api/report?event_id='+EV.id+'&format=csv',{headers:{Authorization:'Bearer '+T}});if(!r.ok)throw new Error('Erro');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='relatorio.csv';a.click();URL.revokeObjectURL(a.href)}catch(e){alert(e.message)}};
+    $('#pdf').onclick=()=>window.print();
+  }
   catch(e){$('#app').insertAdjacentHTML('beforeend','<p class="err">'+esc(e.message)+'</p>')}
 }
 T?start():login();

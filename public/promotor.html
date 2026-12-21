@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR+ Nova Era — Portal do Promotor</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2FB;--sf:#fff;--ink:#17133F;--mu:#5E5A80;--line:#DAD6EE;--gold:#FFB627;--on-gold:#2A1D00;--ok:#0B7D61;--bad:#B3174F}
+@media(prefers-color-scheme:dark){:root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mu:#A7A2D1;--line:#322C6B;--ok:#3BD6A8;--bad:#FF7BA6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0 0 10px}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-weight:700}.brand .logo{background:#2B1F8F;color:#fff;border-radius:8px;padding:4px 8px;font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-size:13px;color:var(--mu);font-weight:600;margin-top:8px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+button{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:600 14px Figtree,system-ui;cursor:pointer}
+button.go{background:var(--gold);color:var(--on-gold);border:0;width:100%;margin-top:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mu{color:var(--mu);font-size:13px}.err{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line)}
+a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let T=sessionStorage.getItem('pt'),U=sessionStorage.getItem('pu')||'';
+async function api(path,method,body){
+  const r=await fetch(path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},T?{Authorization:'Bearer '+T}:{}),body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&T){logout();throw new Error('Sessão expirada')}
+  if(!r.ok)throw new Error(j.error||'Erro');return j;
+}
+function logout(){sessionStorage.removeItem('pt');sessionStorage.removeItem('pu');T=null;render()}
+function render(){
+  if(T)return portal();
+  $('#app').innerHTML=`<div class="brand"><span class="logo">QR+</span><span>Nova Era — Portal do Promotor</span></div>
+  <div class="box"><h2>Entrar</h2><p class="mu">Já tens conta de promotor? Entra com telemóvel e PIN.</p>
+  <div class="grid"><div><label>Telemóvel</label><input id="lph" type="tel" placeholder="+258..."></div><div><label>PIN</label><input id="lpn" type="password" inputmode="numeric"></div></div>
+  <p class="err" id="lmsg"></p><button class="go" id="login">Entrar</button></div>
+  <div class="box"><h2>Registo de promotor</h2><p class="mu">O registo fica pendente até aprovação da Tecnoincubadora / QR+.</p>
+  <div class="grid"><div><label>Nome da organização *</label><input id="on"></div><div><label>NUIT *</label><input id="onuit"></div>
+  <div><label>Representante legal *</label><input id="orn"></div><div><label>Documento do representante *</label><input id="ord"></div>
+  <div><label>Conta de payout *</label><input id="opa"></div><div><label>Telefone de contacto</label><input id="ocp" placeholder="+258..."></div>
+  <div><label>E-mail de contacto</label><input id="oce" type="email"></div><div><label>Nome do responsável *</label><input id="own"></div>
+  <div><label>Telemóvel do responsável *</label><input id="oph" placeholder="+258..."></div><div><label>PIN de acesso (4-8 dígitos) *</label><input id="opin" inputmode="numeric"></div></div>
+  <p class="err" id="rmsg"></p><button class="go" id="reg">Submeter registo</button></div>
+  <p class="mu" style="text-align:center"><a href="/">← Bilheteira</a></p>`;
+  $('#login').onclick=async()=>{try{const j=await api('/api/staff','POST',{phone:$('#lph').value.trim(),pin:$('#lpn').value});T=j.token;U=j.name;sessionStorage.setItem('pt',T);sessionStorage.setItem('pu',U);render()}catch(e){$('#lmsg').textContent=e.message}};
+  $('#reg').onclick=async()=>{
+    const b={action:'register',name:$('#on').value.trim(),nuit:$('#onuit').value.trim(),legal_rep_name:$('#orn').value.trim(),legal_rep_doc:$('#ord').value.trim(),payout_account:$('#opa').value.trim(),contact_phone:$('#ocp').value.trim(),contact_email:$('#oce').value.trim()||null,owner_name:$('#own').value.trim(),owner_phone:$('#oph').value.trim(),owner_pin:$('#opin').value.trim()};
+    try{await api('/api/orgs','POST',b);$('#rmsg').className='ok';$('#rmsg').textContent='Registo enviado. Aguarda aprovação antes de entrares.'}catch(e){$('#rmsg').className='err';$('#rmsg').textContent=e.message}
+  };
+}
+async function portal(){
+  $('#app').innerHTML=`<div class="brand"><span class="logo">QR+</span><span>Nova Era — Portal do Promotor</span></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="mu">${esc(U)}</span><button id="out">Sair</button></div><div id="v" class="mu">A carregar…</div>`;
+  $('#out').onclick=logout;
+  try{
+    const j=await api('/api/events');const evs=j.events||[];
+    $('#v').innerHTML=`<div class="box"><h2>Os meus eventos</h2>${evs.map(e=>`<div class="ln"><span><b>${esc(e.name)}</b><br><span class="mu">${esc(e.slug)} · ${new Date(e.starts_at).toLocaleString('pt-PT',{timeZone:'Africa/Maputo'})} · ${(e.ticket_types||[]).length} tipo(s) de bilhete</span></span><span class="pill">${esc(e.status)}</span></div>`).join('')||'<p class="mu">Ainda não tens eventos.</p>'}</div>
+    <div class="box"><h2>Propor novo evento</h2><p class="mu">O evento fica em revisão até aprovação da plataforma.</p>
+    <div class="grid"><div><label>Nome *</label><input id="en"></div><div><label>Local</label><input id="ev"></div>
+    <div><label>Cidade</label><input id="ec" value="Maputo"></div><div><label>Capacidade *</label><input id="ecap" type="number" min="1" value="500"></div>
+    <div><label>Início *</label><input id="est" type="datetime-local"></div><div><label>Fim</label><input id="eet" type="datetime-local"></div></div>
+    <label>Descrição</label><textarea id="ed" rows="2"></textarea>
+    <p class="err" id="emsg"></p><button class="go" id="create">Submeter evento</button></div>`;
+    $('#create').onclick=async()=>{
+      const b={action:'create',name:$('#en').value.trim(),venue:$('#ev').value.trim(),city:$('#ec').value.trim(),capacity:Number($('#ecap').value),starts_at:$('#est').value,ends_at:$('#eet').value||null,description:$('#ed').value.trim()};
+      try{await api('/api/events','POST',b);render()}catch(e){$('#emsg').textContent=e.message}
+    };
+  }catch(e){$('#v').innerHTML='<div class="box err">'+esc(e.message)+'</div>'}
+}
+render();
+</script>
+</body>
+</html>

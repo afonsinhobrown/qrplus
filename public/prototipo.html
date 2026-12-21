@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nova Era Eventos — protótipo da plataforma</title>
+<title>QR+ Nova Era — Protótipo da plataforma</title>
 <meta name="claude:search" content="Protótipo de plataforma de eventos para Moçambique: compra de bilhetes com QR, leitura na porta, cartão recarregável para bares e lojas, relatórios financeiros e painel de taxas configuráveis. Parecido com uma bilheteira online com pagamentos cashless. Visual em índigo e amarelo, pensado primeiro para telemóvel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,12 +188,12 @@ function renderRep(){
 $('#kpi').innerHTML=[['Bilhetes vendidos',A.n],['Entradas',S.ent],['Recargas',mt(W.top)],['Consumo em bares',mt(W.pos)]].map(k=>`<div><span class="mu">${k[0]}</span><b>${k[1]}</b></div>`).join('');
 const mx=Math.max(...H.map(h=>h[1]),1);
 $('#bars').innerHTML=H.map(h=>`<div><span>${h[1]}</span><i style="height:${h[1]/mx*80}%"></i><span>${h[0]}</span></div>`).join('');
-const r=[['Receita de bilhetes',A.paid],['Taxas de serviço aos clientes',A.cf],['Tecnoincubadora, taxa sobre bilhetes',A.pf],['Tecnoincubadora, taxa sobre recargas',W.fee],['Nova Era, serviços de campo',A.nf],['Promotor, líquido de bilhetes',A.net],['Saldo por devolver nos cartões',S.bal],['Dívida em numerário',S.debt]];
+const r=[['Receita de bilhetes',A.paid],['Taxas de serviço aos clientes',A.cf],['Tecnoincubadora, taxa sobre bilhetes',A.pf],['Tecnoincubadora, taxa sobre recargas',W.fee],['QR+ / Nova Era, serviços de campo',A.nf],['Promotor, líquido de bilhetes',A.net],['Saldo por devolver nos cartões',S.bal],['Dívida em numerário',S.debt]];
 $('#fin').innerHTML=r.map(x=>`<div class="ln"><span>${x[0]}</span><b>${mt(x[1])}</b></div>`).join('')+`<div class="ln tot"><span>Payout do evento</span><b class="${S.debt>0?'warn':'good'}">${S.debt>0?'Bloqueado':'Libertado'}</b></div>`}
 
-function renderFees(){const L=[['pct','Taxa A da Tecnoincubadora sobre bilhetes (%)'],['min','Mínimo por bilhete (MT)'],['cpct','Taxa de serviço ao cliente (%)'],['cap','Limite da taxa ao cliente por bilhete (MT)'],['topup','Taxa B sobre recargas (%)'],['nv','Taxa de serviço da Nova Era, de 3 a 8 (%)'],['limit','Limite de dívida por tablet (MT)']];
+function renderFees(){const L=[['pct','Taxa A da Tecnoincubadora sobre bilhetes (%)'],['min','Mínimo por bilhete (MT)'],['cpct','Taxa de serviço ao cliente (%)'],['cap','Limite da taxa ao cliente por bilhete (MT)'],['topup','Taxa B sobre recargas (%)'],['nv','Taxa de serviço QR+ / Nova Era, de 3 a 8 (%)'],['limit','Limite de dívida por tablet (MT)']];
 $('#fees').innerHTML=L.map(l=>`<label>${l[1]}<input type="number" step="any" inputmode="decimal" data-k="${l[0]}" value="${F[l[0]]}"></label>`).join('')}
-function sim(){const l=+$('#sl').value||0,d=Math.min(100,+$('#sd').value||0),p=l*(1-d/100),f=fees(l,p);$('#simout').innerHTML=`<div class="ln"><span>Cliente paga</span><b>${mt(p+f.cf)}</b></div><div class="ln"><span>Tecnoincubadora (sobre o preço de tabela)</span><b>${mt(f.pf)}</b></div><div class="ln"><span>Nova Era</span><b>${mt(f.nf)}</b></div><div class="ln tot"><span>Promotor fica com</span><b class="${f.net<0?'warn':'good'}">${mt(f.net)}</b></div>${f.net<0?'<p class="warn">Promoção bloqueada: o promotor ficaria com saldo negativo.</p>':'<p class="good">Promoção permitida.</p>'}`}
+function sim(){const l=+$('#sl').value||0,d=Math.min(100,+$('#sd').value||0),p=l*(1-d/100),f=fees(l,p);$('#simout').innerHTML=`<div class="ln"><span>Cliente paga</span><b>${mt(p+f.cf)}</b></div><div class="ln"><span>Tecnoincubadora (sobre o preço de tabela)</span><b>${mt(f.pf)}</b></div><div class="ln"><span>QR+ / Nova Era</span><b>${mt(f.nf)}</b></div><div class="ln tot"><span>Promotor fica com</span><b class="${f.net<0?'warn':'good'}">${mt(f.net)}</b></div>${f.net<0?'<p class="warn">Promoção bloqueada: o promotor ficaria com saldo negativo.</p>':'<p class="good">Promoção permitida.</p>'}`}
 const render=()=>{renderBuy();renderDoor();renderCard();renderRep()};
 
 const acts={
@@ -210,7 +210,7 @@ buy(b){const p=P[+b.dataset.i];if(S.bal<p[1])return toast('Saldo insuficiente. R
 paydebt(){S.debt=0;toast('Dívida paga pela PaySuite. Payout libertado.');renderCard();renderRep()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act])acts[b.dataset.act](b)});
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){let v=+e.target.value;if(isNaN(v)||v<0)v=0;if(k==='nv'&&(v<3||v>8)){toast('A taxa da Nova Era tem de ficar entre 3% e 8%.');v=Math.min(8,Math.max(3,v||3))}F[k]=v;render()}if(e.target.id==='sl'||e.target.id==='sd'||k)sim()});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){let v=+e.target.value;if(isNaN(v)||v<0)v=0;if(k==='nv'&&(v<3||v>8)){toast('A taxa QR+ / Nova Era tem de ficar entre 3% e 8%.');v=Math.min(8,Math.max(3,v||3))}F[k]=v;render()}if(e.target.id==='sl'||e.target.id==='sd'||k)sim()});
 renderFees();sim();render();
 </script>
 </body>

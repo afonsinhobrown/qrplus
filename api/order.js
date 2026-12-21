@@ -8,7 +8,11 @@ export default async function handler(req, res) {
     if (!UUID.test(id)) return json(res, 400, { error: 'Encomenda invalida' });
     try { await settleOrder(id); } catch (e) { console.error(e); }
     const o = await q(
-      `SELECT o.id, o.status, o.total_paid::float8 AS total_paid, e.name AS event_name, e.starts_at, e.venue
+      `SELECT o.id, o.status, o.total_paid::float8 AS total_paid, o.subtotal_list::float8 AS subtotal_list,
+              o.discount_total::float8 AS discount_total, o.customer_fee::float8 AS customer_fee,
+              o.invoice_number, o.invoice_nuit, o.invoice_name,
+              e.name AS event_name, e.starts_at, e.venue, e.slug AS event_slug,
+              get_param('vat_pct', o.event_id)::float8 AS vat_pct
        FROM orders o JOIN events e ON e.id = o.event_id WHERE o.id = $1`,
       [id]
     );
@@ -22,7 +26,11 @@ export default async function handler(req, res) {
         [id]
       );
     }
-    json(res, 200, { order: o[0], tickets });
+    const order = o[0];
+    if (order.vat_pct != null) {
+      order.vat_included = Math.round(order.total_paid * order.vat_pct / (100 + order.vat_pct) * 100) / 100;
+    }
+    json(res, 200, { order, tickets });
   } catch (e) {
     console.error(e);
     json(res, 500, { error: 'Erro interno' });

@@ -1,58 +1,53 @@
-# Nova Era Plataforma: pendentes (actualizado em 21/12/2026)
+# QR+ Nova Era — Pendentes (actualizado em 21/12/2026)
 
 ## Feito
-
+- Marca: plataforma renomeada para **QR+ / qrplus**; landing page mostra **QR+ Nova Era**; projecto Vercel renomeado para `qrplus`.
 - Base de dados completa: promotores, eventos, bilhetes, promoções, cartões, livro-razão, dívidas, payouts, relatórios
-- Taxas configuráveis, versionadas e imutáveis
-- Loja pública com checkout, bilhete com QR e página de retorno (online)
-- API de leitura na porta (online)
-- Protótipo visual com todas as secções (public/prototipo.html, dados simulados)
-- v2 (código no zip): login da equipa por PIN, cartões, recarga em numerário com dívida e livro-razão, vendas no bar
+- Taxas configuráveis, versionadas e imutáveis (taxa A confirmada em 10% no esquema)
+- Loja pública com checkout, bilhete com QR, página de retorno e partilha WhatsApp/E-mail/SMS (online)
+- Facturação: número de factura automático (`QR+AAAAMM-000001`), nome/NUIT opcionais, IVA incluído (`vat_pct` 16%)
+- API de leitura na porta (online) + fila offline no scan e vendas offline no bar
+- Protótipo visual com todas as secções (`public/prototipo.html`, dados simulados)
+- v2: login da equipa por PIN, cartões, recarga em numerário com dívida e livro-razão, vendas no bar, app da equipa e relatório real
+- Livro-razão: lançamento automático das vendas de bilhetes pagas (trigger `post_ticket_sale_ledger`) e dos reembolsos aprovados
+- Cartões: bloquear, substituir (transfere saldo) e transferir saldo entre cartões (API + app da equipa)
+- Página do cartão do cliente (`public/card.html`) e exportação CSV/PDF do relatório
+- Promoções: lotes (`early_bird`), códigos (`code`), pacotes (`package`) e bónus de recarga (`topup_bonus`) com simulador no servidor; checkout aplica automaticamente a melhor promoção válida
+- Promotores: registo público (`public/promotor.html`), aprovação/rejeição/suspensão e portal do promotor
+- Equipa: gestão de utilizadores, perfis, PIN, estado e âmbito por evento (`user_event_scopes`)
+- Payouts: criação/aprovação/falha com bloqueio por dívida (`payouts_debt_gate`); marcação como pago com referência externa
+- Reembolsos: pedido/aprovação/rejeição, cancelamento e adiamento de eventos, reembolso de saldo de cartão
+- Transferência de bilhetes e fila de notificações (`notifications`) + partilha nativa
+- Painéis QR+ / Tecnoincubadora (`public/admin.html`) e portal do promotor
+- Modo offline no scan e nas vendas do bar (fila local, sincronização automática ao voltar a rede)
+- PIN do operador demo alterado (novo PIN `482915`; admin demo `+258840000001` / `739204`)
 
-## Estado da v2
+## Estado da v2/v3 (online e testada na base de dados)
+- Migrações: `db/schema.sql`, `db/002_v2.sql`; executar `db/003_v3.sql` na base existente
+- Online em `/staff.html`: login por PIN, Porta (câmara ou código, offline), Caixa e bar (emitir cartão, saldo, recarga em numerário, bloquear/substituir/transferir, cobrar no bar) e Relatório real (CSV/PDF)
+- Demo: telemóvel +258840000000, PIN 482915 (trocar antes de produção)
+- Loja pública em `/` (QR+ Nova Era) e protótipo visual em `/prototipo.html`
 
-- Código escrito e incluído no zip (api/\_auth.js, staff.js, card.js, pos.js e db/002_v2.sql)
-- A migração db/002_v2.sql e o deploy da v2 ainda têm de ser confirmados (ver nota no fim)
-
-## Pendentes do cliente
-
+## Pendentes (PaySuite — fica para depois)
 1. Adicionar `PAYSUITE_API_TOKEN` nas variáveis do Vercel
-2. Enviar a documentação da PaySuite sobre webhook, payouts e reembolsos
-3. Confirmar a taxa A de 10% (em vez dos 30% iniciais)
-4. Escolher o nome da plataforma
-5. Decidir o hardware: cartões ou pulseiras (NFC ou QR) e modelo dos tablets
-6. Confirmar que a conta PaySuite que recebe o dinheiro é a da Tecnoincubadora
-7. Pedir à PaySuite a tabela de custos por transacção
-8. Criar o repositório no GitHub e ligá-lo ao projecto no Vercel
-9. Domínio próprio e identidade visual (logotipo)
-10. Trocar o PIN do operador de demonstração (626906)
+2. Enviar/confirmar documentação da PaySuite sobre webhook, assinatura, payouts e reembolsos
+3. Confirmar a conta PaySuite que recebe o dinheiro (Tecnoincubadora) e tabela de custos por transacção
+4. Recarga de cartão pela PaySuite (online) e lançamento no livro-razão das recargas online
+5. Pagamento da dívida pela PaySuite
+6. Payouts executados pela PaySuite (a lógica interna e o bloqueio por dívida já estão feitos)
+7. Reembolsos executados pela PaySuite (pedido/aprovação e livro-razão já estão feitos)
+8. Aplicação do bónus de recarga (`topup_bonus`) quando a recarga online existir
+9. Confirmar na documentação da PaySuite os campos, a consulta de pagamento e a assinatura do webhook
+10. Teste com pagamento real de valor mínimo; verificação da assinatura do webhook
 
-## Pendentes de backend
-
-- Lançamentos no livro-razão das vendas de bilhetes e das recargas online
-- Recarga de cartão pela PaySuite (online) e pagamento da dívida pela PaySuite
-- Payouts pela PaySuite, com o bloqueio por dívida
-- Reembolsos, cancelamento e adiamento de eventos
-- Promoções (lotes, pacotes e bónus), com simulador no servidor
-- Cadastro e aprovação de promotores; gestão de equipa e perfis; âmbito do utilizador por evento
-- Bloquear, substituir e transferir saldo de cartão
-- Envio do bilhete por e-mail, SMS ou WhatsApp; transferência de bilhetes; facturação e IVA
-- Confirmar na documentação da PaySuite os campos, a consulta de pagamento e a assinatura do webhook
-
-## Pendentes de frontend
-
-- Painéis da Tecnoincubadora e da Nova Era; portal do promotor
-- App de scan com câmara (offline) e app de tablet de bar e recargas (offline)
-- Página do cartão do cliente; exportação PDF/Excel; migração para Next.js
-
-## Antes de produção
-
-- Teste com pagamento real de valor mínimo; verificação da assinatura do webhook
-- Limites de pedidos e segurança por perfil; domínio, cópias de segurança e monitorização
-- Termos de uso e privacidade; revisão legal de saldos e reembolsos; IVA com contabilista
+## Pendentes do cliente / externos
+1. Decidir o hardware: cartões ou pulseiras (NFC ou QR) e modelo dos tablets
+2. Domínio próprio e identidade visual final (logotipo)
+3. Fornecedor/credenciais para envio real de e-mail, SMS ou WhatsApp (a fila e a partilha nativa já funcionam)
+4. Termos de uso e privacidade; revisão legal de saldos e reembolsos; IVA com contabilista
+5. Limites de pedidos e segurança por perfil em produção; cópias de segurança e monitorização
 
 ## Roteiro
-
-- v2: login, cartões e bar (API) e livro-razão
-- v3: painéis, relatórios reais, payouts e dívidas
-- v4: scan com câmara, tablets offline, notificações, reembolsos e exportações
+- v2: login, cartões e bar (API) e livro-razão (feito)
+- v3: painéis, relatórios reais, payouts/dívidas, promoções, reembolsos, equipa, promotores, offline, cartão do cliente, exportações (feito)
+- v4: integração PaySuite completa (recargas online, dívida, payouts, reembolsos, bónus), envio real de notificações, migração para Next.js

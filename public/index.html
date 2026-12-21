@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nova Era Eventos</title>
+<title>QR+ Nova Era</title>
+<meta name="description" content="QR+ Nova Era — bilhetes com QR, cartão de consumo e bares sem numerário.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -15,8 +16,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,sy
 h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0;line-height:1.05}
 h2{font-size:26px;margin:26px 0 10px}h3{font-size:19px}
 .wrap{max-width:640px;margin:0 auto;padding:16px}.mu{color:var(--mute);font-size:14px}
+.brand{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:700;font-size:15px;letter-spacing:.2px}
+.brand .logo{display:inline-grid;place-items:center;background:#2B1F8F;color:#fff;border-radius:8px;padding:4px 8px;font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800}
 .hero{background:#2B1F8F;color:#fff;border-radius:24px;padding:26px 22px}
-.hero h1{font-size:clamp(46px,13vw,80px);font-weight:800;margin:8px 0 10px}
+.hero .kicker{opacity:.85;margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.hero h1{font-size:clamp(38px,11vw,64px);font-weight:800;margin:8px 0 10px}
+.hero p{margin:4px 0}
 .tp{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .pr{font-weight:700;text-align:right}
 .st{display:flex;align-items:center;gap:10px}.st output{min-width:20px;text-align:center;font-weight:700}
@@ -24,11 +29,12 @@ h2{font-size:26px;margin:26px 0 10px}h3{font-size:19px}
 .st button:disabled{opacity:.4}
 label{display:grid;gap:4px;font-weight:600;font-size:14px;margin:10px 0}
 input{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
-.cta{width:100%;background:var(--gold);color:var(--on-gold);border:0;border-radius:12px;padding:15px;font:700 17px Figtree,sans-serif;margin-top:14px}
+.cta{width:100%;background:var(--gold);color:var(--on-gold);border:0;border-radius:12px;padding:15px;font:700 17px Figtree,sans-serif;margin-top:14px;cursor:pointer}
 .cta:disabled{opacity:.6}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .err{color:var(--bad);font-weight:600}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:4px 0}
 .ticket{position:relative;display:grid;grid-template-columns:1fr 132px;background:#fff;color:#17133F;border-radius:18px;margin:14px 0}
 .ticket .main{padding:16px;display:grid;gap:6px;align-content:start}
 .ticket .stub{display:grid;place-items:center;padding:12px;border-left:2px dashed #BDB6E6}
@@ -38,6 +44,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .code{font:600 12px ui-monospace,Menlo,monospace;color:#5E5A80;word-break:break-all}
 .pill{justify-self:start;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--okbg);color:var(--ok)}
 .pill.used{background:var(--badbg);color:var(--bad)}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.share a,.share button{flex:1;min-width:110px;text-align:center;text-decoration:none;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:600 14px Figtree,sans-serif;cursor:pointer}
+footer{margin:26px 0 8px;text-align:center;color:var(--mute);font-size:13px}
+footer a{color:inherit}
 </style>
 </head>
 <body>
@@ -46,33 +56,38 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mt=n=>Number(n).toLocaleString('pt-PT')+' MT';
+const mt=n=>Number(n||0).toLocaleString('pt-PT')+' MT';
 const P=new URLSearchParams(location.search);
 const api=(u,o)=>fetch(u,o).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erro de ligação. Tenta novamente.');return j});
 const qr=t=>{try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return ''}};
 const when=d=>new Date(d).toLocaleString('pt-PT',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Maputo'});
 const app=h=>{$('#app').innerHTML=h};
+const brand=()=>'<div class="brand"><span class="logo">QR+</span><span>Nova Era</span></div>';
 let EV=null,TT=[],Q={},F={};
 
 async function shop(){
   try{const j=await api('/api/event?slug='+encodeURIComponent(P.get('e')||'noite-nova-era'));EV=j.event;TT=j.ticket_types;}
-  catch(e){return app('<div class="box err">'+esc(e.message)+'</div>')}
+  catch(e){return app(brand()+'<div class="box err">'+esc(e.message)+'</div>')}
   TT.forEach(t=>Q[t.id]=0);draw();
 }
 function draw(){
   const n=Object.values(Q).reduce((a,c)=>a+c,0),sub=TT.reduce((a,t)=>a+t.list_price*Q[t.id],0);
-  app(`<div class="hero"><p>${esc(when(EV.starts_at))}</p><h1>${esc(EV.name)}</h1><p>${esc(EV.venue||'')}${EV.city?', '+esc(EV.city):''}</p></div>
+  app(`${brand()}
+  <div class="hero"><p class="kicker">QR+ Nova Era</p><p>${esc(when(EV.starts_at))}</p><h1>${esc(EV.name)}</h1><p>${esc(EV.venue||'')}${EV.city?', '+esc(EV.city):''}</p></div>
   <h2>Escolhe o bilhete</h2>
   ${TT.map(t=>`<div class="tp"><div><h3>${esc(t.name)}</h3><p class="mu">${t.available>0?t.available+' disponíveis':'Esgotado'}</p></div><div class="pr">${mt(t.list_price)}</div><div class="st"><button aria-label="Menos ${esc(t.name)}" data-q="${t.id}" data-d="-1" ${Q[t.id]<1?'disabled':''}>−</button><output>${Q[t.id]}</output><button aria-label="Mais ${esc(t.name)}" data-q="${t.id}" data-d="1" ${(Q[t.id]>=t.max_per_order||Q[t.id]>=t.available)?'disabled':''}>+</button></div></div>`).join('')}
   <div class="box"><label>E-mail<input id="em" type="email" autocomplete="email" placeholder="onde recebes o bilhete"></label>
   <label>Telemóvel<input id="ph" type="tel" autocomplete="tel" placeholder="84 123 4567"></label>
+  <label>Nome para factura (opcional)<input id="nm" autocomplete="name" placeholder="Nome completo"></label>
+  <label>NUIT (opcional)<input id="nu" inputmode="numeric" placeholder="NUIT para factura"></label>
   <label>Código promocional (opcional)<input id="pc" autocapitalize="characters"></label></div>
-  <div class="box"><div style="display:flex;justify-content:space-between"><span>Bilhetes (${n})</span><b>${mt(sub)}</b></div><p class="mu">A taxa de serviço e o desconto são calculados no pagamento.</p></div>
+  <div class="box"><div class="ln"><span>Bilhetes (${n})</span><b>${mt(sub)}</b></div><p class="mu">A taxa de serviço e o desconto são calculados no pagamento.</p></div>
   <p class="err" id="msg" role="alert"></p>
-  <button class="cta" id="pay" ${n?'':'disabled'}>Pagar com M-Pesa, e-Mola ou cartão</button>`);
+  <button class="cta" id="pay" ${n?'':'disabled'}>Pagar com M-Pesa, e-Mola ou cartão</button>
+  <footer><a href="/card.html">Consultar saldo do cartão</a> · <a href="/prototipo.html">Protótipo</a></footer>`);
 }
-const keep=()=>{F={em:$('#em')?.value,ph:$('#ph')?.value,pc:$('#pc')?.value}};
-const restore=()=>{if($('#em')){$('#em').value=F.em||'';$('#ph').value=F.ph||'';$('#pc').value=F.pc||''}};
+const keep=()=>{F={em:$('#em')?.value,ph:$('#ph')?.value,nm:$('#nm')?.value,nu:$('#nu')?.value,pc:$('#pc')?.value}};
+const restore=()=>{if($('#em')){$('#em').value=F.em||'';$('#ph').value=F.ph||'';$('#nm').value=F.nm||'';$('#nu').value=F.nu||'';$('#pc').value=F.pc||''}};
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-q]');
   if(b){keep();Q[b.dataset.q]=Math.max(0,Q[b.dataset.q]+ +b.dataset.d);draw();restore();return}
@@ -84,25 +99,40 @@ async function pay(b){
   if(!em&&!ph){$('#msg').textContent='Indica o e-mail ou o telemóvel para receberes o bilhete.';return}
   b.disabled=true;b.textContent='A preparar o pagamento…';$('#msg').textContent='';
   try{
-    const j=await api('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event_id:EV.id,items,promo_code:$('#pc').value.trim()||undefined,buyer_email:em,buyer_phone:ph})});
+    const j=await api('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event_id:EV.id,items,promo_code:$('#pc').value.trim()||undefined,buyer_email:em,buyer_phone:ph,invoice_name:$('#nm').value.trim()||undefined,invoice_nuit:$('#nu').value.trim()||undefined})});
     location.href=j.checkout_url;
   }catch(e){$('#msg').textContent=e.message;b.disabled=false;b.textContent='Pagar com M-Pesa, e-Mola ou cartão'}
 }
 
 function tickets(j){
-  app(`<div class="hero"><p>Pagamento confirmado</p><h1>Os teus bilhetes</h1><p>${esc(j.order.event_name)}</p></div>
+  const o=j.order,t=j.tickets;
+  const text=t.map(k=>`Bilhete ${k.type} — ${o.event_name} (${when(o.starts_at)}). Código: ${k.code}`).join('\n');
+  const wa='https://wa.me/?text='+encodeURIComponent(text);
+  const mail='mailto:?subject='+encodeURIComponent('Bilhetes '+o.event_name)+'&body='+encodeURIComponent(text);
+  const sms='sms:?&body='+encodeURIComponent(text);
+  app(`${brand()}
+  <div class="hero"><p class="kicker">Pagamento confirmado</p><h1>Os teus bilhetes</h1><p>${esc(o.event_name)}</p></div>
   <p class="mu" style="margin-top:12px">Guarda esta página nos favoritos. Mostra o QR na entrada.</p>
-  ${j.tickets.map(k=>`<div class="ticket"><div class="main"><p class="mu" style="color:#5E5A80">${esc(j.order.event_name)}</p><h3>${esc(k.type)}</h3><p class="code">${esc(k.code.slice(0,16))}</p><span class="pill ${k.status==='used'?'used':''}">${k.status==='used'?'Usado':'Válido'}</span></div><div class="stub">${qr(k.code)}</div></div>`).join('')}`);
+  ${t.map(k=>`<div class="ticket"><div class="main"><p class="mu" style="color:#5E5A80">${esc(o.event_name)}</p><h3>${esc(k.type)}</h3><p class="code">${esc(k.code)}</p><span class="pill ${k.status==='used'?'used':''}">${k.status==='used'?'Usado':'Válido'}</span><div class="share"><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a><a href="${mail}">E-mail</a><a href="${sms}">SMS</a></div></div><div class="stub">${qr(k.code)}</div></div>`).join('')}
+  <div class="box"><h3>Factura ${esc(o.invoice_number||'')}</h3>
+    <div class="ln"><span>Bilhetes</span><b>${mt(o.subtotal_list)}</b></div>
+    ${o.discount_total?`<div class="ln"><span>Desconto</span><b>−${mt(o.discount_total)}</b></div>`:''}
+    <div class="ln"><span>Taxa de serviço</span><b>${mt(o.customer_fee)}</b></div>
+    <div class="ln"><span>Total pago</span><b>${mt(o.total_paid)}</b></div>
+    ${o.vat_included!=null?`<p class="mu">IVA incluído (${esc(o.vat_pct)}%): ${mt(o.vat_included)}</p>`:''}
+    ${o.invoice_nuit?`<p class="mu">NUIT: ${esc(o.invoice_nuit)}</p>`:''}
+  </div>
+  <footer><a href="/card.html">Consultar saldo do cartão</a></footer>`);
 }
 function poll(id){
-  app('<div class="hero"><h1>A confirmar o pagamento…</h1><p>Isto demora poucos segundos. Não feches esta página.</p></div>');
+  app(brand()+'<div class="hero"><h1>A confirmar o pagamento…</h1><p>Isto demora poucos segundos. Não feches esta página.</p></div>');
   const go=async i=>{
     try{const j=await api('/api/order?id='+encodeURIComponent(id));
       if(j.order.status==='paid')return tickets(j);
-      if(j.order.status==='failed')return app('<div class="box err">O pagamento não foi concluído. Nenhum valor foi cobrado pelos bilhetes. <a href="/">Tentar de novo</a></div>');
+      if(j.order.status==='failed')return app(brand()+'<div class="box err">O pagamento não foi concluído. Nenhum valor foi cobrado pelos bilhetes. <a href="/">Tentar de novo</a></div>');
     }catch(e){}
     if(i<60)setTimeout(()=>go(i+1),4000);
-    else app('<div class="box">Ainda não recebemos a confirmação. Se pagaste, volta a esta página dentro de alguns minutos.</div>');
+    else app(brand()+'<div class="box">Ainda não recebemos a confirmação. Se pagaste, volta a esta página dentro de alguns minutos.</div>');
   };go(0);
 }
 P.get('order')?poll(P.get('order')):shop();
