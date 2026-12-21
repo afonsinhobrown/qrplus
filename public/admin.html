@@ -6,27 +6,38 @@
 <title>QR+ Nova Era — Painel</title>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0F0C2B;--sf:#1A1646;--ink:#F1EEFF;--mu:#A7A2D1;--line:#322C6B;--gold:#FFB627;--ok:#3BD6A8;--okbg:#0F3B30;--bad:#FF7BA6;--badbg:#4A1531;color-scheme:dark}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:14px}
-h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0 0 10px}h2{font-size:24px;margin-top:6px}h3{font-size:18px;margin:14px 0 6px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:700}.brand .logo{background:var(--gold);color:#2A1D00;border-radius:8px;padding:4px 8px;font-family:'Bricolage Grotesque',Georgia,serif;font-weight:800}
-.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
-input,select,textarea{width:100%;background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;margin:4px 0}
-label{display:block;font-size:13px;color:var(--mu);font-weight:600;margin-top:8px}
-button{background:var(--sf);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:600 14px Figtree,system-ui;cursor:pointer}
-button.go{background:var(--gold);color:#2A1D00;border:0}button.danger{color:var(--bad);border-color:var(--bad)}button.small{padding:6px 10px;font-size:13px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}nav button.on{background:var(--line)}
-.box{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ln{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ln:last-child{border:0}
+:root{--bg:#09071b;--sf:rgba(255,255,255,.055);--sf2:rgba(255,255,255,.09);--ink:#f7f5ff;--mu:#aaa4c9;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.2);--violet:#8b5cf6;--pink:#ec4899;--gold:#fbbf24;--on-gold:#241700;--ok:#34d399;--okbg:rgba(52,211,153,.14);--bad:#fb7185;--badbg:rgba(251,113,133,.14);--grad:linear-gradient(135deg,#8b5cf6 0%,#ec4899 52%,#f59e0b 100%);--grad2:linear-gradient(135deg,#6d28d9 0%,#4c1d95 55%,#1e1b4b 100%)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(900px 520px at 10% -8%,rgba(139,92,246,.3),transparent 60%),radial-gradient(760px 500px at 92% 6%,rgba(236,72,153,.18),transparent 62%),radial-gradient(700px 480px at 50% 108%,rgba(245,158,11,.1),transparent 60%),linear-gradient(180deg,#09071b,#0d0a27 55%,#09071b)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.28;background-image:radial-gradient(rgba(255,255,255,.11) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.7),transparent 70%)}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px 60px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;margin:0;line-height:1.06;letter-spacing:-.02em}h2{font-size:clamp(24px,3.5vw,32px);margin-bottom:6px;font-weight:800}h3{font-size:19px;margin:16px 0 8px;font-weight:700}
+.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(18px);background:rgba(9,7,27,.72);border-bottom:1px solid var(--line);margin-bottom:18px}
+.top .inner{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-family:'Bricolage Grotesque',Georgia,serif;font-size:18px;text-decoration:none}.brand .logo{display:inline-grid;place-items:center;background:var(--grad);color:#fff;border-radius:11px;padding:6px 10px;font-weight:800;box-shadow:0 8px 24px rgba(139,92,246,.4)}
+.top .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.toolbar select{max-width:460px;margin:0}
+input,select,textarea{width:100%;background:rgba(9,7,27,.55);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:11px 12px;font:inherit;margin:4px 0;outline:none;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.22)}
+label{display:block;font-size:12px;color:var(--mu);font-weight:700;margin-top:9px}
+button{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font:700 13px Figtree,system-ui;cursor:pointer;transition:.18s}
+button:hover{background:rgba(255,255,255,.14)}
+button.go{background:var(--grad);color:#fff;border:0;box-shadow:0 12px 28px rgba(139,92,246,.3)}button.danger{color:var(--bad);border-color:rgba(251,113,133,.4)}button.small{padding:7px 11px;font-size:12px;border-radius:9px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}.tabs button{border-radius:999px;padding:9px 14px;background:var(--sf)}.tabs button.on{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(139,92,246,.3)}
+.box{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;backdrop-filter:blur(12px);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.ln:last-child{border:0}
 .mu{color:var(--mu);font-size:13px}.err{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
-.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line)}
-.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button.on{background:var(--line)}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--mu);font-weight:600}
-pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;overflow:auto}
-@media print{nav,.top .row,button{display:none}body{background:#fff;color:#000}.box{border-color:#999}}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;background:var(--sf2);border:1px solid var(--line)}
+.pill.ok{background:var(--okbg);border-color:rgba(52,211,153,.35);color:var(--ok)}.pill.bad{background:var(--badbg);border-color:rgba(251,113,133,.35);color:var(--bad)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}th{color:var(--mu);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+pre{white-space:pre-wrap;background:rgba(9,7,27,.55);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;overflow:auto}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login-card{width:100%;max-width:430px}
+@media(max-width:720px){.wrap{padding:0 14px 50px}.toolbar{align-items:stretch}.toolbar select{max-width:none}}
+@media print{nav,.top .row,button,.tabs{display:none}body{background:#fff;color:#000}.box{border-color:#999;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -45,12 +56,13 @@ async function api(path,method,body){
 }
 function logout(){sessionStorage.clear();T=null;EVENTS=[];login()}
 function login(msg){
-  $('#app').innerHTML=`<div class="brand" style="margin-bottom:18px"><span class="logo">QR+</span><span>Nova Era — Painel</span></div>
-  <div class="box" style="max-width:420px"><h2>Entrar</h2><p class="mu">Telemóvel e PIN da equipa (administração, supervisão ou promotor).</p>
+  $('#app').innerHTML=`<div class="login-wrap"><div class="login-card">
+  <div class="brand" style="justify-content:center;margin-bottom:16px"><span class="logo">QR+</span><span>Nova Era — Painel</span></div>
+  <div class="box"><h2>Entrar no painel</h2><p class="mu">Telemóvel e PIN da equipa (administração, supervisão ou promotor).</p>
   <label>Telemóvel</label><input id="ph" type="tel" placeholder="+258 84 000 0000">
-  <label>PIN</label><input id="pn" type="password" inputmode="numeric">
-  <p class="err">${esc(msg||'')}</p><button class="go" id="lg" style="width:100%;margin-top:8px">Entrar</button></div>
-  <p class="mu">Sem conta de promotor? <a href="/promotor.html" style="color:inherit">Registar promotor</a> · <a href="/staff.html" style="color:inherit">App da equipa</a></p>`;
+  <label>PIN</label><input id="pn" type="password" inputmode="numeric" placeholder="••••••">
+  <p class="err">${esc(msg||'')}</p><button class="go" id="lg" style="width:100%;margin-top:12px">Entrar</button></div>
+  <p class="mu" style="text-align:center">Sem conta de promotor? <a href="/promotor.html">Registar promotor</a> · <a href="/staff.html">App da equipa</a> · <a href="/">Site</a></p></div></div>`;
   $('#lg').onclick=async()=>{try{const j=await api('/api/staff','POST',{phone:$('#ph').value.trim(),pin:$('#pn').value});T=j.token;U=j.name;sessionStorage.setItem('t',T);sessionStorage.setItem('u',U);boot()}catch(e){login(e.message)}};
 }
 async function boot(){
@@ -63,12 +75,13 @@ async function boot(){
 function currentEvent(){return EVENTS.find(e=>e.id===EVENT_ID)}
 function shell(){
   const tabs=[['painel','Painel'],['promotores','Promotores'],['equipa','Equipa'],['promocoes','Promoções'],['payouts','Payouts'],['reembolsos','Reembolsos']];
-  $('#app').innerHTML=`<div class="top"><div class="brand"><span class="logo">QR+</span><span>Nova Era — Painel</span></div>
-    <div class="row"><span class="mu">${esc(U)}</span><button id="out" class="small">Sair</button></div></div>
-  <div class="row"><select id="evsel" style="max-width:460px">${EVENTS.map(e=>`<option value="${e.id}" ${e.id===EVENT_ID?'selected':''}>${esc(e.name)} — ${esc(e.status)}</option>`).join('')||'<option value="">Sem eventos</option>'}</select>
-  <a href="/promotor.html" class="mu" style="color:inherit">Portal do promotor</a></div>
-  <nav class="tabs">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</nav>
-  <div id="view"></div>`;
+  $('#app').innerHTML=`<header class="top"><div class="inner"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era — Painel</span></a>
+    <div class="row"><a class="mu" href="/">Site</a><a class="mu" href="/promotor.html">Portal do promotor</a><span class="mu">${esc(U)}</span><button id="out" class="small">Sair</button></div></div></header>
+  <div class="wrap">
+    <div class="toolbar"><div><h2>Gestão de eventos</h2><p class="mu" style="margin:2px 0 0">Escolhe o evento e gere vendas, equipa, promoções e pagamentos.</p></div>
+      <select id="evsel">${EVENTS.map(e=>`<option value="${e.id}" ${e.id===EVENT_ID?'selected':''}>${esc(e.name)} — ${esc(e.status)}</option>`).join('')||'<option value="">Sem eventos</option>'}</select></div>
+    <nav class="tabs">${tabs.map(([k,n])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${n}</button>`).join('')}</nav>
+    <div id="view"></div></div>`;
   $('#out').onclick=logout;
   $('#evsel').onchange=e=>{EVENT_ID=e.target.value;sessionStorage.setItem('ev',EVENT_ID);render()};
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;shell();render()});
