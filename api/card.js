@@ -23,11 +23,25 @@ export default async function handler(req, res) {
     const p = staff(req, res, OPS);
     if (!p) return;
     const b = req.body || {};
-    if (!UUID.test(String(b.event_id || '')) || !b.card_number) return json(res, 400, { error: 'Pedido invalido' });
+    if (!UUID.test(String(b.event_id || '')) || (b.action !== 'issue' && !b.card_number)) return json(res, 400, { error: 'Pedido invalido' });
     if (!(await allowed(p, b.event_id))) return json(res, 403, { error: 'Sem permissao para este evento' });
     if (b.action === 'issue') {
-      const r = await q(`SELECT issue_card($1::uuid, $2, $3::uuid, $4) AS id`, [b.event_id, String(b.card_number), p.uid, b.phone || null]);
-      return json(res, 200, { card_id: r[0].id });
+      const given = String(b.card_number || '').trim();
+      let number = given;
+      for (let i = 0; i < 5; i++) {
+        try {
+          if (!number) {
+            const r = await q(`SELECT 'NE-' || lpad((COALESCE(max(CASE WHEN card_number ~ '^NE-[0-9]+$' THEN substring(card_number from 4)::int END),0)+1)::text,4,'0') AS n FROM cards`);
+            number = r[0].n;
+          }
+          const r = await q(`SELECT issue_card($1::uuid, $2, $3::uuid, $4) AS id`, [b.event_id, number, p.uid, b.phone || null]);
+          return json(res, 200, { card_id: r[0].id, card_number: number });
+        } catch (e) {
+          if (!given && /duplicate|unique/i.test(String(e.message))) { number = ''; continue; }
+          throw e;
+        }
+      }
+      return json(res, 409, { error: 'Nao foi possivel gerar numero de cartao' });
     }
     if (b.action === 'cash_topup') {
       const r = await q(`SELECT * FROM cash_topup($1::uuid, $2, $3::numeric, $4::uuid, $5::uuid, $6)`, [b.event_id, String(b.card_number), Number(b.amount), p.uid, opt(b.device_id), b.idem || null]);

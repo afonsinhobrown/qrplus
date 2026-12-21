@@ -44,6 +44,12 @@ const SQ='qrplus_scan_q',PQ='qrplus_pos_q';
 const readQ=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
 const writeQ=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const isNet=e=>!navigator.onLine||/failed to fetch|network|load failed|fetch/i.test(String(e&&e.message||''));
+function parseCardQr(raw){
+  const s=String(raw||'').trim();if(!s)return '';
+  try{const u=new URL(s);const n=u.searchParams.get('number');if(n)return n.trim();}catch(e){}
+  if(/^https?:\/\//i.test(s))return '';
+  const m=s.match(/NE-[A-Za-z0-9-]+/i);return m?m[0]:s;
+}
 function pendingTxt(){const s=readQ(SQ).length,p=readQ(PQ).length;return (s||p)?`Offline: ${s} leitura(s) e ${p} venda(s) por sincronizar.`:'Tudo sincronizado.'}
 async function call(path,method,body){
   const r=await fetch(path,{method:method||'GET',headers:Object.assign({'Content-Type':'application/json'},T?{Authorization:'Bearer '+T}:{}),body:body?JSON.stringify(body):undefined});
@@ -124,11 +130,20 @@ async function scan(code){
 
 function cash(){
   const total=CAT.reduce((a,p)=>a+(cart[p.product_id]||0)*p.price,0);
-  shell(`<h2>Cartão</h2><input id="cn" placeholder="Número do cartão (ex.: NE-0001)" value="${esc(card)}"><div class="row"><button id="is">Emitir cartão</button><button id="bl">Ver saldo</button></div><div class="row"><button id="bk">Bloquear</button><button id="rp">Substituir</button></div><input id="tn" placeholder="Cartão destino (transferir saldo)"><input id="ta" type="number" inputmode="decimal" placeholder="Valor a transferir (MT)"><button id="tr">Transferir saldo</button><div class="box" id="st"><span class="mu">Escolhe uma acção.</span></div>
+  shell(`<h2>Cartão</h2><input id="cn" placeholder="Número do cartão (ex.: NE-0001; vazio = gerar)" value="${esc(card)}"><div class="row"><button id="is">Emitir cartão</button><button id="qc">Ler QR do cartão</button><button id="bl">Ver saldo</button></div><video id="cv" playsinline muted hidden></video><div class="row"><button id="bk">Bloquear</button><button id="rp">Substituir</button></div><input id="tn" placeholder="Cartão destino (transferir saldo)"><input id="ta" type="number" inputmode="decimal" placeholder="Valor a transferir (MT)"><button id="tr">Transferir saldo</button><div class="box" id="st"><span class="mu">Escolhe uma acção.</span></div>
   <h2>Recarregar em numerário</h2><div class="row">${[200,500,1000,2000].map(v=>`<button data-v="${v}">${mt(v)}</button>`).join('')}</div><p class="mu">A recarga fica como dívida do tablet até ser paga pela PaySuite.</p>
   <h2>Bar</h2><div class="box">${CAT.map(p=>`<div class="pr"><span>${esc(p.name)} <span class="mu">${mt(p.price)}</span></span><span class="row" style="flex:none;align-items:center"><button data-m="${p.product_id}">−</button><b>${cart[p.product_id]||0}</b><button data-p="${p.product_id}">+</button></span></div>`).join('')}<div class="ln big" style="margin-top:8px"><span>Total</span><span>${mt(total)}</span></div><button class="go" id="cb" ${total?'':'disabled'}>Cobrar do cartão</button></div>`);
   const num=()=>{card=$('#cn').value.trim();return card},msg=(h,c)=>{$('#st').innerHTML=`<span class="${c||''}">${h}</span>`};
-  $('#is').onclick=async()=>{if(!num())return;try{await call('/api/card','POST',{action:'issue',event_id:EV.id,card_number:card});msg('Cartão '+esc(card)+' emitido. Saldo 0 MT.')}catch(e){msg(esc(e.message),'err')}};
+  $('#is').onclick=async()=>{card=$('#cn').value.trim();try{const j=await call('/api/card','POST',{action:'issue',event_id:EV.id,...(card?{card_number:card}:{})});card=j.card_number||card;$('#cn').value=card;const link=location.origin+'/card.html?number='+encodeURIComponent(card);msg('Cartão <b>'+esc(card)+'</b> emitido. Saldo 0 MT.<br><span class="mu">Cartão digital: <a href="'+link+'" target="_blank" style="color:inherit">'+esc(link)+'</a></span>')}catch(e){msg(esc(e.message),'err')}};
+  $('#qc').onclick=async()=>{
+    if(!('BarcodeDetector' in window))return alert('Este navegador não lê QR pela câmara. Escreve o número do cartão.');
+    try{
+      stop();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      const v=$('#cv');v.srcObject=stream;v.hidden=false;await v.play();
+      const d=new BarcodeDetector({formats:['qr_code']});
+      const loop=async()=>{if(!stream)return;try{const r=await d.detect(v);if(r[0]){const n=parseCardQr(r[0].rawValue);if(n){stop();v.hidden=true;card=n;$('#cn').value=n;msg('Cartão lido: <b>'+esc(n)+'</b>');try{const j=await call('/api/card?event_id='+EV.id+'&number='+encodeURIComponent(n));msg('Cartão <b>'+esc(n)+'</b> · Saldo: <b class="big">'+mt(j.balance)+'</b>')}catch(e){}return;}}}catch(e){}setTimeout(loop,350)};loop();
+    }catch(e){alert('Sem acesso à câmara')}
+  };
   $('#bl').onclick=async()=>{if(!num())return;try{const j=await call('/api/card?event_id='+EV.id+'&number='+encodeURIComponent(card));msg('Saldo: <b class="big">'+mt(j.balance)+'</b>')}catch(e){msg(esc(e.message),'err')}};
   $('#bk').onclick=async()=>{if(!num())return;if(!confirm('Bloquear o cartão '+card+'?'))return;try{await call('/api/card','POST',{action:'block',event_id:EV.id,card_number:card});msg('Cartão '+esc(card)+' bloqueado.','err')}catch(e){msg(esc(e.message),'err')}};
   $('#rp').onclick=async()=>{if(!num())return;const n=prompt('Número do novo cartão (o saldo é transferido):');if(!n)return;try{const j=await call('/api/card','POST',{action:'replace',event_id:EV.id,card_number:card,new_card_number:n.trim()});card=n.trim();msg('Novo cartão <b>'+esc(card)+'</b> emitido. Saldo: <b class="big">'+mt(j.balance)+'</b>')}catch(e){msg(esc(e.message),'err')}};
