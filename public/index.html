@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>QR+ Nova Era</title>
-<meta name="description" content="QR+ Nova Era — bilhetes com QR, cartões de consumo e bares sem numerário para eventos em Moçambique.">
+<meta name="description" content="QR+ Nova Era — bilhetes com QR, consumo com cartão e eventos sem stress em Moçambique.">
 <meta name="theme-color" content="#09071b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -193,7 +193,7 @@ const year4=d=>new Date(d).toLocaleDateString('pt-PT',{year:'numeric',timeZone:'
 const app=h=>{$('#app').innerHTML=h};
 const nav=()=>`<div class="nav-wrap"><div class="nav"><a class="brand" href="/"><span class="logo">QR+</span><span>Nova Era</span></a>
   <nav class="nav-links"><a href="/">Eventos</a><a class="hide-m" href="/card.html">Cartão</a><a class="hide-m" href="/staff.html">Equipa</a><a class="primary" href="/promotor.html">Área do promotor</a></nav></div></div>`;
-const footer=()=>`<footer><span>© QR+ Nova Era — bilhetes, cartões e bares sem numerário.</span><div class="flinks"><a href="/promotor.html">Promotores</a><a href="/staff.html">Equipa</a><a href="/admin.html">Gestão</a><a href="/card.html">Saldo do cartão</a><a href="/prototipo.html">Protótipo</a></div></footer>`;
+const footer=()=>`<footer><span>© QR+ Nova Era — bilhetes com QR, consumo com cartão e eventos sem stress.</span><div class="flinks"><a href="/promotor.html">Promotores</a><a href="/staff.html">Equipa</a><a href="/admin.html">Gestão</a><a href="/card.html">Saldo do cartão</a><a href="/prototipo.html">Protótipo</a></div></footer>`;
 let EV=null,TT=[],Q={},F={};
 
 async function home(){
@@ -205,7 +205,7 @@ async function home(){
       <section class="hero-home">
         <div>
           <span class="eyebrow"><span class="dot"></span> Plataforma de eventos em Moçambique</span>
-          <h1>Bilhetes com QR.<br><span class="grad-text">Bares sem dinheiro.</span><br>Eventos sem stress.</h1>
+          <h1>Bilhetes com QR.<br><span class="grad-text">Consumo com cartão.</span><br>Eventos sem stress.</h1>
           <p class="lead">Compra bilhetes em segundos, entra com um QR e paga o bar com o teu cartão recarregável. Para promotores: cria, publica e acompanha tudo num só painel.</p>
           <div class="btn-row"><a class="btn primary" href="#eventos">Ver eventos ↓</a><a class="btn" href="/promotor.html">Sou promotor</a><a class="btn" href="/admin.html">Painel de gestão</a></div>
         </div>
